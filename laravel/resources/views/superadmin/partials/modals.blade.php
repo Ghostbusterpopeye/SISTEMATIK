@@ -1,3 +1,8 @@
+@php
+    $modalJurusans = $jurusans ?? \App\Models\Jurusan::orderBy('nama_jurusan')->get();
+    $modalKelases = $daftarKelas ?? \App\Models\Kelas::with('jurusan')->orderBy('id_jurusan')->orderBy('tingkat')->orderBy('rombel')->orderBy('tahun')->get();
+@endphp
+
 <!-- EDIT GURU MODAL -->
 <div id="edit-guru-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-slate-200">
@@ -59,8 +64,14 @@
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Kelas</label>
                 <select id="edit-siswa-kelas" name="kelas" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#4a101d]/20 transition bg-white">
-                    <option value="X-1">Kelas X-1</option>
-                    <option value="X-2">Kelas X-2</option>
+                    <option value="" disabled>-- Pilih Kelas --</option>
+                    @foreach ($modalKelases as $k)
+                        <option value="{{ $k->id_kelas }}"
+                                data-nama="{{ $k->nama_kelas }}"
+                                data-jurusan="{{ $k->jurusan?->nama_jurusan }}">
+                            {{ $k->nama_kelas }} — {{ $k->jurusan?->nama_jurusan ?? '-' }}
+                        </option>
+                    @endforeach
                 </select>
             </div>
             <div>
@@ -72,21 +83,8 @@
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Jurusan</label>
                 <select id="edit-siswa-jurusan" name="jurusan" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#4a101d]/20 transition bg-white">
-                    @foreach ([
-                        'Teknik Alat Berat',
-                        'Teknik Kendaraan Ringan',
-                        'Teknik Sepeda Motor',
-                        'Teknik Pemesinan',
-                        'Teknik Instalasi Listrik',
-                        'Teknik Pembangkit Listrik',
-                        'Teknik Mekatronika',
-                        'Teknik Audio Video',
-                        'Teknik Komputer & Jaringan',
-                        'Teknik Konstruksi & Perumahan',
-                        'Desain Permodelan & Informasi Bangunan',
-                        'Desain Komunikasi Visual',
-                    ] as $j)
-                        <option value="{{ $j }}">{{ $j }}</option>
+                    @foreach ($modalJurusans as $j)
+                        <option value="{{ $j->nama_jurusan }}">{{ $j->nama_jurusan }}</option>
                     @endforeach
                 </select>
             </div>
@@ -188,6 +186,70 @@
     </div>
 </div>
 
+<!-- EDIT JURUSAN MODAL -->
+<div id="edit-jurusan-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-slate-200">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h3 class="font-black text-slate-900 text-base">Edit Jurusan</h3>
+            <button type="button" onclick="closeEditJurusanModal()" class="text-slate-400 hover:text-slate-600 text-xl font-bold px-2 cursor-pointer">&times;</button>
+        </div>
+        <form id="edit-jurusan-form" action="" method="POST" class="space-y-3">
+            @csrf
+            @method('PUT')
+            <div>
+                <label for="edit-jurusan-nama" class="block text-xs font-bold text-slate-700 mb-1">Nama Jurusan</label>
+                <input type="text" id="edit-jurusan-nama" name="nama_jurusan" required maxlength="60" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#4a101d]/20 transition">
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                <button type="button" onclick="closeEditJurusanModal()" class="px-4 py-2 text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer">Batal</button>
+                <button type="submit" class="px-4 py-2 text-xs font-bold text-white bg-[#4a101d] hover:bg-[#380b15] rounded-xl transition cursor-pointer">Simpan Perubahan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- EDIT KELAS/ROMBEL MODAL -->
+<div id="edit-kelas-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-slate-200">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h3 class="font-black text-slate-900 text-base">Edit Kelas / Rombel</h3>
+            <button type="button" onclick="closeEditKelasModal()" class="text-slate-400 hover:text-slate-600 text-xl font-bold px-2 cursor-pointer">&times;</button>
+        </div>
+        <form id="edit-kelas-form" action="" method="POST" class="space-y-3">
+            @csrf
+            @method('PUT')
+            <div>
+                <label for="edit-kelas-jurusan" class="block text-xs font-bold text-slate-700 mb-1">Jurusan</label>
+                <select id="edit-kelas-jurusan" name="id_jurusan" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#4a101d]/20 transition">
+                    @foreach ($modalJurusans as $j)
+                        <option value="{{ $j->id_jurusan }}">{{ $j->nama_jurusan }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <label for="edit-kelas-tingkat" class="block text-xs font-bold text-slate-700 mb-1">Tingkat</label>
+                <select id="edit-kelas-tingkat" name="tingkat" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#4a101d]/20 transition">
+                    <option value="10">X (10)</option>
+                    <option value="11">XI (11)</option>
+                    <option value="12">XII (12)</option>
+                </select>
+            </div>
+            <div>
+                <label for="edit-kelas-rombel" class="block text-xs font-bold text-slate-700 mb-1">Rombel</label>
+                <input type="number" id="edit-kelas-rombel" name="rombel" min="1" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#4a101d]/20 transition">
+            </div>
+            <div>
+                <label for="edit-kelas-tahun" class="block text-xs font-bold text-slate-700 mb-1">Tahun Ajaran</label>
+                <input type="text" id="edit-kelas-tahun" name="tahun" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#4a101d]/20 transition">
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                <button type="button" onclick="closeEditKelasModal()" class="px-4 py-2 text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer">Batal</button>
+                <button type="submit" class="px-4 py-2 text-xs font-bold text-white bg-[#4a101d] hover:bg-[#380b15] rounded-xl transition cursor-pointer">Simpan Perubahan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <script>
     function openImportGuruModal() {
         document.getElementById('import-guru-modal').classList.remove('hidden');
@@ -218,10 +280,31 @@
         document.getElementById('edit-siswa-form').action = "/siswa/" + encodeURIComponent(nisn);
         document.getElementById('edit-siswa-nisn').value = nisn;
         document.getElementById('edit-siswa-nama').value = nama;
-        let normalizedKelas = kelas;
-        if (kelas === '10 1' || kelas === '10-1' || kelas === 'X 1') normalizedKelas = 'X-1';
-        if (kelas === '10 2' || kelas === '10-2' || kelas === 'X 2') normalizedKelas = 'X-2';
-        document.getElementById('edit-siswa-kelas').value = normalizedKelas;
+
+        const kelasSelect = document.getElementById('edit-siswa-kelas');
+        const rawKelas = String(kelas ?? '').trim();
+        let targetKelas = rawKelas.toUpperCase();
+        const legacyMatch = targetKelas.match(/^(10|11|12|X|XI|XII)[\s-]+(\d+)$/);
+        if (legacyMatch) {
+            const romawi = { 10: 'X', 11: 'XI', 12: 'XII' }[legacyMatch[1]] || legacyMatch[1];
+            targetKelas = romawi + '-' + legacyMatch[2];
+        }
+
+        let selectedOption = Array.from(kelasSelect.options).find(option => option.value === rawKelas);
+        if (!selectedOption) {
+            selectedOption = Array.from(kelasSelect.options).find(option => {
+                const namaKelas = (option.dataset.nama || '').toUpperCase();
+                const jurusanKelas = (option.dataset.jurusan || '').toUpperCase();
+                return namaKelas === targetKelas && (!jurusan || jurusanKelas === String(jurusan).toUpperCase());
+            });
+        }
+        if (!selectedOption && targetKelas) {
+            selectedOption = Array.from(kelasSelect.options).find(option => (option.dataset.nama || '').toUpperCase() === targetKelas);
+        }
+        if (selectedOption) {
+            kelasSelect.value = selectedOption.value;
+        }
+
         document.getElementById('edit-siswa-tahun').value = tahun;
         document.getElementById('edit-siswa-tahun-display').value = tahun;
         document.getElementById('edit-siswa-jurusan').value = jurusan;
@@ -229,6 +312,27 @@
     }
     function closeEditSiswaModal() {
         document.getElementById('edit-siswa-modal').classList.add('hidden');
+    }
+
+    function openEditJurusanModal(id, nama) {
+        document.getElementById('edit-jurusan-form').action = "{{ route('superadmin.jurusan.index') }}/" + encodeURIComponent(id);
+        document.getElementById('edit-jurusan-nama').value = nama;
+        document.getElementById('edit-jurusan-modal').classList.remove('hidden');
+    }
+    function closeEditJurusanModal() {
+        document.getElementById('edit-jurusan-modal').classList.add('hidden');
+    }
+
+    function openEditKelasModal(id, idJurusan, tingkat, rombel, tahun) {
+        document.getElementById('edit-kelas-form').action = "{{ route('superadmin.kelas.index') }}/" + encodeURIComponent(id);
+        document.getElementById('edit-kelas-jurusan').value = String(idJurusan);
+        document.getElementById('edit-kelas-tingkat').value = String(parseInt(tingkat, 10));
+        document.getElementById('edit-kelas-rombel').value = rombel;
+        document.getElementById('edit-kelas-tahun').value = tahun;
+        document.getElementById('edit-kelas-modal').classList.remove('hidden');
+    }
+    function closeEditKelasModal() {
+        document.getElementById('edit-kelas-modal').classList.add('hidden');
     }
 
     // Pencarian ditangani sepenuhnya oleh backend database melalui form GET.

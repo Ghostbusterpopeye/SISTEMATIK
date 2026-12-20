@@ -15,7 +15,7 @@
 
             <!-- Dashboard -->
             <a href="{{ route('superadmin.index', ['menu' => 'dashboard']) }}" 
-               class="px-4 py-3 rounded-2xl flex items-center gap-3 text-sm font-semibold transition {{ ($menu ?? '') === 'dashboard' && !request()->routeIs('superadmin.materi.*') && !request()->routeIs('superadmin.quiz.*') && !request()->routeIs('superadmin.soal.*') && !request()->routeIs('superadmin.sertifikat.*') ? 'bg-[#6D1837] text-white shadow-md shadow-amber-950/20' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
+               class="px-4 py-3 rounded-2xl flex items-center gap-3 text-sm font-semibold transition {{ ($menu ?? '') === 'dashboard' && !request()->routeIs('superadmin.materi.*') && !request()->routeIs('superadmin.quiz.*') && !request()->routeIs('superadmin.soal.*') && !request()->routeIs('superadmin.sertifikat.*') && !request()->routeIs('superadmin.jurusan.*') && !request()->routeIs('superadmin.kelas.*') ? 'bg-[#6D1837] text-white shadow-md shadow-amber-950/20' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>
                 </svg>
@@ -39,6 +39,26 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
                 </svg>
                 <span>Daftar Siswa</span>
+            </a>
+
+            <p class="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 mt-4 mb-2">DATA MASTER</p>
+
+            <!-- Kelola Jurusan -->
+            <a href="{{ route('superadmin.jurusan.index') }}"
+               class="px-4 py-3 rounded-2xl flex items-center gap-3 text-sm font-semibold transition {{ request()->routeIs('superadmin.jurusan.*') || ($menu ?? '') === 'jurusan' ? 'bg-[#6D1837] text-white shadow-md shadow-amber-950/20' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m1 4h1m4-4h1m-1 4h1m-5 8v-4a1 1 0 011-1h2a1 1 0 011 1v4m-4 0h4"></path>
+                </svg>
+                <span>Kelola Jurusan</span>
+            </a>
+
+            <!-- Kelola Rombel / Kelas -->
+            <a href="{{ route('superadmin.kelas.index') }}"
+               class="px-4 py-3 rounded-2xl flex items-center gap-3 text-sm font-semibold transition {{ request()->routeIs('superadmin.kelas.*') || ($menu ?? '') === 'kelas' ? 'bg-[#6D1837] text-white shadow-md shadow-amber-950/20' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16M8 6v12"></path>
+                </svg>
+                <span>Kelola Rombel / Kelas</span>
             </a>
 
             <p class="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 mt-4 mb-2">PEMBELAJARAN</p>

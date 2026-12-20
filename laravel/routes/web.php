@@ -13,6 +13,8 @@ use App\Http\Controllers\Siswa\ProfilSiswaController;
 use App\Http\Controllers\Siswa\QuizSiswaController;
 use App\Http\Controllers\Siswa\SertifikatSiswaController;
 use App\Http\Controllers\Superadmin\GuruManajemenController;
+use App\Http\Controllers\Superadmin\JurusanManajemenController;
+use App\Http\Controllers\Superadmin\KelasManajemenController;
 use App\Http\Controllers\Superadmin\MateriManajemenController;
 use App\Http\Controllers\Superadmin\QuizManajemenController;
 use App\Http\Controllers\Superadmin\SertifikatManajemenController;
@@ -112,6 +114,22 @@ Route::middleware('role:guru')->group(function () {
 Route::middleware('role:superadmin')->group(function () {
 
     Route::get('/superadmin', [SuperadminController::class, 'index'])->name('superadmin.index');
+
+    // Manajemen Jurusan
+    Route::controller(JurusanManajemenController::class)->prefix('superadmin')->name('superadmin.')->group(function () {
+        Route::get('/jurusan', 'index')->name('jurusan.index');
+        Route::post('/jurusan', 'store')->name('jurusan.store');
+        Route::put('/jurusan/{jurusan}', 'update')->name('jurusan.update');
+        Route::delete('/jurusan/{jurusan}', 'destroy')->name('jurusan.destroy');
+    });
+
+    // Manajemen Kelas/Rombel
+    Route::controller(KelasManajemenController::class)->prefix('superadmin')->name('superadmin.')->group(function () {
+        Route::get('/kelas', 'index')->name('kelas.index');
+        Route::post('/kelas', 'store')->name('kelas.store');
+        Route::put('/kelas/{kelas}', 'update')->name('kelas.update');
+        Route::delete('/kelas/{kelas}', 'destroy')->name('kelas.destroy');
+    });
 
     // Manajemen Guru
     Route::controller(GuruManajemenController::class)->group(function () {
