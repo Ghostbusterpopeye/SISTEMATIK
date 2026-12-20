@@ -55,7 +55,7 @@ class GuruManagementTest extends TestCase
             ->post(route('materi.store'), [
                 'judul_materi' => 'Pengenalan Jaringan Komputer',
                 'nip' => $this->guru->nip,
-                'kelas' => '10 1',
+                'kelas' => $this->kelas->id_kelas,
                 'tahun' => 2026,
                 'jurusan' => 'Teknik Komputer & Jaringan',
                 'isi_materi' => 'Pengantar topologi jaringan dan IP address.',
@@ -80,7 +80,7 @@ class GuruManagementTest extends TestCase
             ->post(route('materi.store'), [
                 'judul_materi' => 'Dasar Pemrograman',
                 'nip' => (string) $this->guru->id,
-                'kelas' => '10 1',
+                'kelas' => $this->kelas->id_kelas,
                 'tahun' => 2026,
                 'jurusan' => 'Teknik Komputer & Jaringan',
                 'isi_materi' => 'Pengantar pemrograman dasar.',
@@ -111,7 +111,7 @@ class GuruManagementTest extends TestCase
             ->put(route('materi.update', $materi), [
                 'judul_materi' => 'Materi Diperbarui',
                 'nip' => $this->guru->nip,
-                'kelas' => '10 1',
+                'kelas' => $this->kelas->id_kelas,
                 'tahun' => 2026,
                 'jurusan' => 'Teknik Komputer & Jaringan',
                 'isi_materi' => 'Deskripsi baru',

@@ -67,9 +67,9 @@
                                 required
                                 class="w-full rounded-xl border {{ $errors->has('kelas') ? 'border-rose-400 bg-rose-50' : 'border-slate-300 bg-white' }} px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#7B1038]/20 focus:border-[#7B1038] transition">
                             <option value="" disabled {{ old('kelas') ? '' : 'selected' }}>Pilih Kelas</option>
-                            @foreach(['X-1', 'X-2'] as $k)
-                                <option value="{{ $k }}" {{ old('kelas') == $k ? 'selected' : '' }}>
-                                    Kelas {{ $k }}
+                            @foreach($kelases as $k)
+                                <option value="{{ $k->id_kelas }}" {{ (string) old('kelas') === (string) $k->id_kelas ? 'selected' : '' }}>
+                                    Kelas {{ $k->nama_kelas }} — {{ $k->jurusan?->nama_jurusan ?? '-' }} ({{ $k->tahun }})
                                 </option>
                             @endforeach
                         </select>
@@ -89,22 +89,9 @@
                             required
                             class="w-full rounded-xl border {{ $errors->has('jurusan') ? 'border-rose-400 bg-rose-50' : 'border-slate-300 bg-white' }} px-3.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#7B1038]/20 focus:border-[#7B1038] transition">
                         <option value="" disabled {{ old('jurusan') ? '' : 'selected' }}>Pilih Jurusan</option>
-                        @foreach([
-                            'Teknik Alat Berat',
-                            'Teknik Kendaraan Ringan',
-                            'Teknik Sepeda Motor',
-                            'Teknik Pemesinan',
-                            'Teknik Instalasi Listrik',
-                            'Teknik Pembangkit Listrik',
-                            'Teknik Mekatronika',
-                            'Teknik Audio Video',
-                            'Teknik Komputer & Jaringan',
-                            'Teknik Konstruksi & Perumahan',
-                            'Desain Permodelan & Informasi Bangunan',
-                            'Desain Komunikasi Visual',
-                        ] as $j)
-                            <option value="{{ $j }}" {{ old('jurusan') == $j ? 'selected' : '' }}>
-                                {{ $j }}
+                        @foreach($jurusans as $j)
+                            <option value="{{ $j->nama_jurusan }}" {{ old('jurusan') == $j->nama_jurusan ? 'selected' : '' }}>
+                                {{ $j->nama_jurusan }}
                             </option>
                         @endforeach
                     </select>

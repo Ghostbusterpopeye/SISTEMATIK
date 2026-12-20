@@ -52,8 +52,10 @@
                 <label class="mb-1 block text-xs font-bold text-slate-700">Kelas</label>
                 <select name="kelas" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#4a101d]/20 transition bg-white">
                     <option value="" disabled {{ old('kelas') ? '' : 'selected' }}>-- Pilih Kelas --</option>
-                    @foreach (['X-1', 'X-2'] as $k)
-                        <option value="{{ $k }}" {{ old('kelas') === $k ? 'selected' : '' }}>Kelas {{ $k }}</option>
+                    @foreach ($kelases as $k)
+                        <option value="{{ $k->id_kelas }}" {{ (string) old('kelas') === (string) $k->id_kelas ? 'selected' : '' }}>
+                            Kelas {{ $k->nama_kelas }} — {{ $k->jurusan?->nama_jurusan ?? '-' }} ({{ $k->tahun }})
+                        </option>
                     @endforeach
                 </select>
             </div>
@@ -67,21 +69,8 @@
                 <label class="mb-1 block text-xs font-bold text-slate-700">Jurusan</label>
                 <select name="jurusan" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#4a101d]/20 transition bg-white">
                     <option value="" disabled {{ old('jurusan') ? '' : 'selected' }}>-- Pilih Jurusan --</option>
-                    @foreach ([
-                        'Teknik Alat Berat',
-                        'Teknik Kendaraan Ringan',
-                        'Teknik Sepeda Motor',
-                        'Teknik Pemesinan',
-                        'Teknik Instalasi Listrik',
-                        'Teknik Pembangkit Listrik',
-                        'Teknik Mekatronika',
-                        'Teknik Audio Video',
-                        'Teknik Komputer & Jaringan',
-                        'Teknik Konstruksi & Perumahan',
-                        'Desain Permodelan & Informasi Bangunan',
-                        'Desain Komunikasi Visual',
-                    ] as $j)
-                        <option value="{{ $j }}" {{ old('jurusan') === $j ? 'selected' : '' }}>{{ $j }}</option>
+                    @foreach ($jurusans as $j)
+                        <option value="{{ $j->nama_jurusan }}" {{ old('jurusan') === $j->nama_jurusan ? 'selected' : '' }}>{{ $j->nama_jurusan }}</option>
                     @endforeach
                 </select>
             </div>
@@ -141,7 +130,7 @@
                             <td class="px-4 py-3">
                                 <div class="flex items-center justify-end gap-3">
                                     <button type="button"
-                                            onclick="openEditSiswaModal('{{ $siswa->nisn }}', '{{ addslashes($siswa->nama_lengkap) }}', '{{ $siswa->kelas }}', '{{ $siswa->tahun }}', '{{ addslashes($siswa->jurusan) }}')"
+                                            onclick="openEditSiswaModal('{{ $siswa->nisn }}', '{{ addslashes($siswa->nama_lengkap) }}', '{{ $siswa->id_kelas }}', '{{ $siswa->tahun }}', '{{ addslashes($siswa->jurusan) }}')"
                                             class="text-amber-600 font-medium hover:underline cursor-pointer">Edit</button>
                                     <form action="{{ route('siswa.destroy', $siswa) }}" method="POST" onsubmit="return confirm('Hapus akun siswa ini?')">
                                         @csrf @method('DELETE')

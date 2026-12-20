@@ -3,6 +3,10 @@
 @section('title', 'Daftar Bahan Ajar')
 
 @section('content')
+@php
+    $jurusans = $jurusans ?? \App\Models\Jurusan::orderBy('nama_jurusan')->get();
+    $kelases = $kelases ?? \App\Models\Kelas::with('jurusan')->orderBy('id_jurusan')->orderBy('tingkat')->orderBy('rombel')->orderBy('tahun')->get();
+@endphp
 <div class="container mx-auto p-6">
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         <!-- Form Bahan Ajar -->
@@ -44,9 +48,9 @@
                     <label class="block text-gray-700 text-sm font-bold mb-2">Kelas <span class="text-red-500">*</span></label>
                     <select name="kelas" id="kelas" class="w-full border rounded px-3 py-2 text-gray-700 {{ $errors->has('kelas') ? 'border-red-400 bg-red-50' : 'border-gray-300' }}" required>
                         <option value="">-- Pilih Kelas --</option>
-                        @foreach(['X-1', 'X-2'] as $k)
-                            <option value="{{ $k }}" {{ old('kelas') == $k ? 'selected' : '' }}>
-                                Kelas {{ $k }}
+                        @foreach($kelases as $k)
+                            <option value="{{ $k->id_kelas }}" {{ (string) old('kelas') === (string) $k->id_kelas ? 'selected' : '' }}>
+                                Kelas {{ $k->nama_kelas }} — {{ $k->jurusan?->nama_jurusan ?? '-' }} ({{ $k->tahun }})
                             </option>
                         @endforeach
                     </select>
@@ -59,22 +63,9 @@
                     <label class="block text-gray-700 text-sm font-bold mb-2">Jurusan <span class="text-red-500">*</span></label>
                     <select name="jurusan" id="jurusan" class="w-full border rounded px-3 py-2 text-gray-700 {{ $errors->has('jurusan') ? 'border-red-400 bg-red-50' : 'border-gray-300' }}" required>
                         <option value="">-- Pilih Jurusan --</option>
-                        @foreach([
-                            'Teknik Alat Berat',
-                            'Teknik Kendaraan Ringan',
-                            'Teknik Sepeda Motor',
-                            'Teknik Pemesinan',
-                            'Teknik Instalasi Listrik',
-                            'Teknik Pembangkit Listrik',
-                            'Teknik Mekatronika',
-                            'Teknik Audio Video',
-                            'Teknik Komputer & Jaringan',
-                            'Teknik Konstruksi & Perumahan',
-                            'Desain Permodelan & Informasi Bangunan',
-                            'Desain Komunikasi Visual',
-                        ] as $j)
-                            <option value="{{ $j }}" {{ old('jurusan') == $j ? 'selected' : '' }}>
-                                {{ $j }}
+                        @foreach($jurusans as $j)
+                            <option value="{{ $j->nama_jurusan }}" {{ old('jurusan') == $j->nama_jurusan ? 'selected' : '' }}>
+                                {{ $j->nama_jurusan }}
                             </option>
                         @endforeach
                     </select>

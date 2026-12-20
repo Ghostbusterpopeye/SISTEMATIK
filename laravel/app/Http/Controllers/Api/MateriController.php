@@ -35,7 +35,7 @@ class MateriController extends Controller
             ->keyBy('id_materi');
 
         $singkatanJurusan = Jurusan::getSingkatan($siswa->jurusan);
-        $kelasPrefix = $siswa->kelas?->nama_kelas ?? ($siswa->kelas?->tingkat_romawi ?? 'X-1');
+        $kelasPrefix = $siswa->kelas?->nama_kelas ?? ($siswa->kelas?->tingkat_romawi ?? '');
 
         $data = $materis->values()->map(function (Materi $materi, int $index) use ($attempts, $progressMap, $singkatanJurusan, $kelasPrefix) {
             $quizzes = $materi->quiz;

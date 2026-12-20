@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Guru;
 
 use App\Http\Controllers\Controller;
 use App\Models\Guru;
+use App\Models\Jurusan;
 use App\Models\Kelas;
 use App\Models\Materi;
 use Illuminate\Contracts\View\View;
@@ -12,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class MateriController extends Controller
@@ -23,8 +25,15 @@ class MateriController extends Controller
     {
         $materis = Materi::with(['guru', 'kelas.jurusan'])->latest()->get();
         $admins = Guru::orderBy('nama_lengkap', 'asc')->get();
+        $jurusans = Jurusan::orderBy('nama_jurusan', 'asc')->get();
+        $kelases = Kelas::with('jurusan')
+            ->orderBy('id_jurusan')
+            ->orderBy('tingkat')
+            ->orderBy('rombel')
+            ->orderBy('tahun')
+            ->get();
 
-        return view('guru.materi.index', compact('materis', 'admins'));
+        return view('guru.materi.index', compact('materis', 'admins', 'jurusans', 'kelases'));
     }
 
     /**
@@ -32,15 +41,17 @@ class MateriController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
-        $request->validate([
-            'kelas' => 'required|in:X-1,X-2,X 1,X 2,10 1,10 2,10-1,10-2',
+        $validated = $request->validate([
+            'kelas' => ['required', 'exists:kelas,id_kelas'],
             'tahun' => 'required|digits:4|integer|min:2020|max:2099',
-            'jurusan' => 'required|in:Teknik Alat Berat,Teknik Kendaraan Ringan,Teknik Sepeda Motor,Teknik Pemesinan,Teknik Instalasi Listrik,Teknik Pembangkit Listrik,Teknik Mekatronika,Teknik Audio Video,Teknik Komputer & Jaringan,Teknik Konstruksi & Perumahan,Desain Permodelan & Informasi Bangunan,Desain Komunikasi Visual',
+            'jurusan' => ['required', 'exists:jurusan,nama_jurusan'],
             'isi_materi' => 'nullable|string',
             'upload_file' => 'required|mimes:pdf,pptx,ppt,doc,docx|max:25600',
         ], [
             'kelas.required' => 'Kelas wajib dipilih.',
+            'kelas.exists' => 'Kelas yang dipilih tidak valid.',
             'jurusan.required' => 'Jurusan wajib dipilih.',
+            'jurusan.exists' => 'Jurusan yang dipilih tidak valid.',
             'upload_file.required' => 'File modul materi wajib diupload.',
             'upload_file.mimes' => 'Format file harus PDF, PPT, PPTX, DOC, atau DOCX.',
             'upload_file.max' => 'Ukuran file tidak boleh lebih dari 25 MB.',
@@ -51,10 +62,7 @@ class MateriController extends Controller
             'tahun.max' => 'Tahun maksimal 2099.',
         ]);
 
-        $parts = preg_split('/[\s\-]+/', (string) $request->input('kelas'));
-        $tingkat = Kelas::parseTingkat($parts[0] ?? 10);
-        $rombel = (int) ($parts[1] ?? 1);
-        $kelasModel = Kelas::findOrCreateByNama($request->input('jurusan'), $tingkat, $rombel, (string) $request->input('tahun'));
+        $kelasModel = $this->resolveKelasTerpilih($validated);
 
         $request->validate([
             'judul_materi' => [
@@ -62,7 +70,7 @@ class MateriController extends Controller
                 'string',
                 'max:255',
                 'regex:/^[a-zA-Z0-9 ]+$/',
-                Rule::unique('materi', 'judul_materi')->where('id_kelas', $kelasModel?->id_kelas),
+                Rule::unique('materi', 'judul_materi')->where('id_kelas', $kelasModel->id_kelas),
             ],
         ], [
             'judul_materi.required' => 'Judul materi wajib diisi.',
@@ -82,7 +90,7 @@ class MateriController extends Controller
             'judul_materi' => $request->judul_materi,
             'nip' => $guru->nip,
             'guru_id' => $guru->id,
-            'id_kelas' => $kelasModel?->id_kelas,
+            'id_kelas' => $kelasModel->id_kelas,
             'isi_materi' => $request->isi_materi ?? '',
             'upload_file' => $filePath,
         ]);
@@ -109,8 +117,15 @@ class MateriController extends Controller
     {
         $materi->load(['kelas.jurusan', 'guru']);
         $admins = Guru::orderBy('nama_lengkap', 'asc')->get();
+        $jurusans = Jurusan::orderBy('nama_jurusan', 'asc')->get();
+        $kelases = Kelas::with('jurusan')
+            ->orderBy('id_jurusan')
+            ->orderBy('tingkat')
+            ->orderBy('rombel')
+            ->orderBy('tahun')
+            ->get();
 
-        return view('guru.materi.edit', compact('materi', 'admins'));
+        return view('guru.materi.edit', compact('materi', 'admins', 'jurusans', 'kelases'));
     }
 
     /**
@@ -118,15 +133,17 @@ class MateriController extends Controller
      */
     public function update(Request $request, Materi $materi): RedirectResponse
     {
-        $request->validate([
-            'kelas' => 'required|in:X-1,X-2,X 1,X 2,10 1,10 2,10-1,10-2',
+        $validated = $request->validate([
+            'kelas' => ['required', 'exists:kelas,id_kelas'],
             'tahun' => 'required|digits:4|integer|min:2020|max:2099',
-            'jurusan' => 'required|in:Teknik Alat Berat,Teknik Kendaraan Ringan,Teknik Sepeda Motor,Teknik Pemesinan,Teknik Instalasi Listrik,Teknik Pembangkit Listrik,Teknik Mekatronika,Teknik Audio Video,Teknik Komputer & Jaringan,Teknik Konstruksi & Perumahan,Desain Permodelan & Informasi Bangunan,Desain Komunikasi Visual',
+            'jurusan' => ['required', 'exists:jurusan,nama_jurusan'],
             'isi_materi' => 'nullable|string',
             'upload_file' => 'nullable|mimes:pdf,pptx,ppt,doc,docx|max:25600',
         ], [
             'kelas.required' => 'Kelas wajib dipilih.',
+            'kelas.exists' => 'Kelas yang dipilih tidak valid.',
             'jurusan.required' => 'Jurusan wajib dipilih.',
+            'jurusan.exists' => 'Jurusan yang dipilih tidak valid.',
             'tahun.required' => 'Tahun wajib diisi.',
             'tahun.digits' => 'Tahun harus berupa 4 digit angka.',
             'tahun.integer' => 'Tahun harus berupa angka.',
@@ -134,10 +151,7 @@ class MateriController extends Controller
             'tahun.max' => 'Tahun maksimal 2099.',
         ]);
 
-        $parts = preg_split('/[\s\-]+/', (string) $request->input('kelas'));
-        $tingkat = Kelas::parseTingkat($parts[0] ?? 10);
-        $rombel = (int) ($parts[1] ?? 1);
-        $kelasModel = Kelas::findOrCreateByNama($request->input('jurusan'), $tingkat, $rombel, (string) $request->input('tahun'));
+        $kelasModel = $this->resolveKelasTerpilih($validated);
 
         $request->validate([
             'judul_materi' => [
@@ -147,7 +161,7 @@ class MateriController extends Controller
                 'regex:/^[a-zA-Z0-9 ]+$/',
                 Rule::unique('materi', 'judul_materi')
                     ->ignore($materi->id_materi, 'id_materi')
-                    ->where('id_kelas', $kelasModel?->id_kelas),
+                    ->where('id_kelas', $kelasModel->id_kelas),
             ],
         ], [
             'judul_materi.required' => 'Judul materi wajib diisi.',
@@ -159,7 +173,7 @@ class MateriController extends Controller
             'judul_materi' => $request->judul_materi,
             'nip' => $materi->nip ?? $materi->guru?->nip,
             'guru_id' => $materi->guru_id ?? $materi->guru?->id,
-            'id_kelas' => $kelasModel?->id_kelas,
+            'id_kelas' => $kelasModel->id_kelas,
             'isi_materi' => $request->isi_materi ?? '',
         ];
 
@@ -187,5 +201,29 @@ class MateriController extends Controller
         $materi->delete();
 
         return redirect()->route('materi.index')->with('success', 'Materi berhasil dihapus!');
+    }
+
+    /**
+     * Memastikan kelas yang dipilih terdaftar dan sesuai dengan jurusan serta tahun ajaran.
+     *
+     * @param  array<string, mixed>  $validated
+     */
+    private function resolveKelasTerpilih(array $validated): Kelas
+    {
+        $kelas = Kelas::with('jurusan')->find($validated['kelas']);
+
+        if (! $kelas || $kelas->jurusan?->nama_jurusan !== $validated['jurusan']) {
+            throw ValidationException::withMessages([
+                'kelas' => 'Kelas yang dipilih tidak sesuai dengan jurusan.',
+            ]);
+        }
+
+        if ((string) $kelas->tahun !== (string) $validated['tahun']) {
+            throw ValidationException::withMessages([
+                'kelas' => 'Kelas yang dipilih tidak sesuai dengan tahun ajaran.',
+            ]);
+        }
+
+        return $kelas;
     }
 }

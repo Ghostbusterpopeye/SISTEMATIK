@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Jurusan;
 use App\Models\Kelas;
 use App\Models\Leaderboard;
 use App\Models\Materi;
@@ -12,23 +13,6 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class LeaderboardController extends Controller
 {
-    public const DAFTAR_KELAS = ['X-1', 'X-2'];
-
-    public const DAFTAR_JURUSAN = [
-        'Teknik Alat Berat',
-        'Teknik Kendaraan Ringan',
-        'Teknik Sepeda Motor',
-        'Teknik Pemesinan',
-        'Teknik Instalasi Listrik',
-        'Teknik Pembangkit Listrik',
-        'Teknik Mekatronika',
-        'Teknik Audio Video',
-        'Teknik Komputer & Jaringan',
-        'Teknik Konstruksi & Perumahan',
-        'Desain Permodelan & Informasi Bangunan',
-        'Desain Komunikasi Visual',
-    ];
-
     public function index(Request $request): View
     {
         $isGuru = auth('guru')->check();
@@ -45,8 +29,19 @@ class LeaderboardController extends Controller
         $leaderboards = $data['leaderboards'];
         $daftarMateri = $data['daftarMateri'];
 
-        $daftarKelas = self::DAFTAR_KELAS;
-        $daftarJurusan = self::DAFTAR_JURUSAN;
+        $daftarKelas = Kelas::with('jurusan')
+            ->orderBy('id_jurusan')
+            ->orderBy('tingkat')
+            ->orderBy('rombel')
+            ->orderBy('tahun')
+            ->get()
+            ->map(fn (Kelas $kelasItem) => $kelasItem->nama_kelas)
+            ->unique()
+            ->values()
+            ->all();
+        $daftarJurusan = Jurusan::orderBy('nama_jurusan', 'asc')
+            ->pluck('nama_jurusan')
+            ->all();
 
         return view('leaderboard.index', compact(
             'leaderboards',
@@ -155,20 +150,35 @@ class LeaderboardController extends Controller
             $kelas = $request->query('kelas');
             $jurusan = $request->query('jurusan');
 
+            $kelasTersedia = Kelas::with('jurusan')
+                ->orderBy('id_jurusan')
+                ->orderBy('tingkat')
+                ->orderBy('rombel')
+                ->orderBy('tahun')
+                ->get()
+                ->map(fn (Kelas $kelasItem) => $kelasItem->nama_kelas)
+                ->unique()
+                ->values()
+                ->all();
+            $jurusanTersedia = Jurusan::orderBy('nama_jurusan', 'asc')
+                ->pluck('nama_jurusan')
+                ->all();
+
             if ($kelas) {
                 $kelas = str_replace(' ', '-', (string) $kelas);
-                $kelas = match (strtoupper($kelas)) {
-                    '10-1', 'X-1' => 'X-1',
-                    '10-2', 'X-2' => 'X-2',
-                    default => $kelas,
-                };
+                $parts = preg_split('/[\s\-]+/', $kelas);
+                $tingkat = Kelas::parseTingkat($parts[0] ?? '');
+                $rombel = (int) ($parts[1] ?? 0);
+                $kelas = in_array($tingkat, [10, 11, 12], true) && $rombel > 0
+                    ? Kelas::formatTingkatRomawi($tingkat).'-'.$rombel
+                    : null;
             }
 
-            if ($kelas && ! in_array($kelas, self::DAFTAR_KELAS)) {
+            if (! $kelas || ! in_array($kelas, $kelasTersedia, true)) {
                 $kelas = null;
             }
-            if (! $jurusan || ! in_array($jurusan, self::DAFTAR_JURUSAN)) {
-                $jurusan = self::DAFTAR_JURUSAN[0];
+            if (! $jurusan || ! in_array($jurusan, $jurusanTersedia, true)) {
+                $jurusan = $jurusanTersedia[0] ?? null;
             }
 
             $filterTest = $request->query('tipe_test');

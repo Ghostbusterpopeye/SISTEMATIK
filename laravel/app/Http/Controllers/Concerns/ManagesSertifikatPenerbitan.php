@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Concerns;
 
+use App\Models\Jurusan;
+use App\Models\Kelas;
 use App\Models\Materi;
 use App\Models\PenggunaSiswa;
 use App\Models\Sertifikat;
@@ -33,7 +35,22 @@ trait ManagesSertifikatPenerbitan
             ->orderBy('judul_materi')
             ->get();
 
-        return view($this->sertifikatViewPrefix().'.index', compact('sertifikat', 'daftarMateri'));
+        $daftarKelas = Kelas::with('jurusan')
+            ->orderBy('id_jurusan')
+            ->orderBy('tingkat')
+            ->orderBy('rombel')
+            ->orderBy('tahun')
+            ->get()
+            ->map(fn (Kelas $kelasItem) => $kelasItem->nama_kelas)
+            ->unique()
+            ->values()
+            ->all();
+
+        $daftarJurusan = Jurusan::orderBy('nama_jurusan', 'asc')
+            ->pluck('nama_jurusan')
+            ->all();
+
+        return view($this->sertifikatViewPrefix().'.index', compact('sertifikat', 'daftarMateri', 'daftarKelas', 'daftarJurusan'));
     }
 
     /**
@@ -52,7 +69,7 @@ trait ManagesSertifikatPenerbitan
 
         if ($request->filled('kelas')) {
             $parts = preg_split('/[\s\-]+/', (string) $request->kelas);
-            $tingkat = \App\Models\Kelas::parseTingkat($parts[0] ?? 0);
+            $tingkat = Kelas::parseTingkat($parts[0] ?? 0);
             $rombel = (int) ($parts[1] ?? 0);
             $query->whereHas('kelas', function ($q) use ($tingkat, $rombel) {
                 $q->where('tingkat', $tingkat);

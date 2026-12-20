@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Superadmin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Jurusan;
 use App\Models\Kelas;
 use App\Models\PenggunaSiswa;
 use Illuminate\Http\Request;
@@ -10,30 +11,26 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class SiswaManajemenController extends Controller
 {
-    /** Daftar kelas yang tersedia di SMK. */
-    private const DAFTAR_KELAS = ['X-1', 'X-2', 'X 1', 'X 2'];
-
-    /** Daftar jurusan yang tersedia di SMK. */
-    private const DAFTAR_JURUSAN = [
-        'Teknik Alat Berat', 'Teknik Kendaraan Ringan', 'Teknik Sepeda Motor',
-        'Teknik Pemesinan', 'Teknik Instalasi Listrik', 'Teknik Pembangkit Listrik',
-        'Teknik Mekatronika', 'Teknik Audio Video', 'Teknik Komputer & Jaringan',
-        'Teknik Konstruksi & Perumahan', 'Desain Permodelan & Informasi Bangunan',
-        'Desain Komunikasi Visual',
-    ];
-
     /**
      * Menampilkan daftar akun siswa (digunakan dari halaman standalone /siswa).
      */
     public function index()
     {
         $siswas = PenggunaSiswa::with('kelas.jurusan')->latest()->paginate(10);
+        $jurusans = Jurusan::orderBy('nama_jurusan')->get();
+        $kelases = Kelas::with('jurusan')
+            ->orderBy('id_jurusan')
+            ->orderBy('tingkat')
+            ->orderBy('rombel')
+            ->orderBy('tahun')
+            ->get();
 
-        return view('siswa.index', compact('siswas'));
+        return view('siswa.index', compact('siswas', 'jurusans', 'kelases'));
     }
 
     /**
@@ -42,8 +39,15 @@ class SiswaManajemenController extends Controller
     public function edit(PenggunaSiswa $siswa)
     {
         $siswa->load('kelas.jurusan');
+        $jurusans = Jurusan::orderBy('nama_jurusan')->get();
+        $kelases = Kelas::with('jurusan')
+            ->orderBy('id_jurusan')
+            ->orderBy('tingkat')
+            ->orderBy('rombel')
+            ->orderBy('tahun')
+            ->get();
 
-        return view('siswa.edit', compact('siswa'));
+        return view('siswa.edit', compact('siswa', 'jurusans', 'kelases'));
     }
 
     /**
@@ -54,25 +58,23 @@ class SiswaManajemenController extends Controller
         $validated = $request->validate([
             'nisn' => ['required', 'digits:10', 'unique:pengguna_siswa,nisn'],
             'nama_lengkap' => ['required', 'string', 'max:60', 'regex:/^[a-zA-Z\s]+$/'],
-            'kelas' => ['required', 'in:'.implode(',', self::DAFTAR_KELAS)],
+            'kelas' => ['required', 'exists:kelas,id_kelas'],
             'tahun' => ['required', 'digits:4'],
-            'jurusan' => ['required', 'in:'.implode(',', self::DAFTAR_JURUSAN)],
+            'jurusan' => ['required', 'exists:jurusan,nama_jurusan'],
             'password' => ['required', 'string', 'min:6'],
             'foto_profile' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:5120'],
         ], [
             'nisn.digits' => 'NISN wajib tepat 10 digit angka.',
             'nama_lengkap.regex' => 'Nama lengkap hanya boleh berisi huruf dan spasi.',
             'kelas.required' => 'Kelas wajib dipilih.',
+            'kelas.exists' => 'Kelas yang dipilih tidak valid.',
             'tahun.required' => 'Tahun wajib diisi.',
             'jurusan.required' => 'Jurusan wajib dipilih.',
+            'jurusan.exists' => 'Jurusan yang dipilih tidak valid.',
             'foto_profile.max' => 'Ukuran foto profil tidak boleh lebih dari 5 MB.',
         ]);
 
-        $parts = preg_split('/[\s\-]+/', (string) $validated['kelas']);
-        $tingkat = Kelas::parseTingkat($parts[0] ?? 10);
-        $rombel = (int) ($parts[1] ?? 1);
-
-        $kelasModel = Kelas::findOrCreateByNama($validated['jurusan'], $tingkat, $rombel, $validated['tahun']);
+        $kelasModel = $this->resolveKelasTerpilih($validated);
 
         $fotoProfilePath = null;
         if ($request->hasFile('foto_profile')) {
@@ -102,25 +104,23 @@ class SiswaManajemenController extends Controller
         $validated = $request->validate([
             'nisn' => ['required', 'digits:10', Rule::unique('pengguna_siswa', 'nisn')->ignore($siswa->nisn, 'nisn')],
             'nama_lengkap' => ['required', 'string', 'max:60', 'regex:/^[a-zA-Z\s]+$/'],
-            'kelas' => ['required', 'in:'.implode(',', self::DAFTAR_KELAS)],
+            'kelas' => ['required', 'exists:kelas,id_kelas'],
             'tahun' => ['required', 'digits:4'],
-            'jurusan' => ['required', 'in:'.implode(',', self::DAFTAR_JURUSAN)],
+            'jurusan' => ['required', 'exists:jurusan,nama_jurusan'],
             'password' => ['nullable', 'string', 'min:6'],
             'foto_profile' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:5120'],
         ], [
             'nisn.digits' => 'NISN wajib tepat 10 digit angka.',
             'nama_lengkap.regex' => 'Nama lengkap hanya boleh berisi huruf dan spasi.',
             'kelas.required' => 'Kelas wajib dipilih.',
+            'kelas.exists' => 'Kelas yang dipilih tidak valid.',
             'tahun.required' => 'Tahun wajib diisi.',
             'jurusan.required' => 'Jurusan wajib dipilih.',
+            'jurusan.exists' => 'Jurusan yang dipilih tidak valid.',
             'foto_profile.max' => 'Ukuran foto profil tidak boleh lebih dari 5 MB.',
         ]);
 
-        $parts = preg_split('/[\s\-]+/', (string) $validated['kelas']);
-        $tingkat = Kelas::parseTingkat($parts[0] ?? 10);
-        $rombel = (int) ($parts[1] ?? 1);
-
-        $kelasModel = Kelas::findOrCreateByNama($validated['jurusan'], $tingkat, $rombel, $validated['tahun']);
+        $kelasModel = $this->resolveKelasTerpilih($validated);
 
         $dataToUpdate = [
             'nisn' => $validated['nisn'],
@@ -241,8 +241,12 @@ class SiswaManajemenController extends Controller
             }
 
             if (strlen($nisn) === 10 && $namaLengkap !== '') {
-                // Validasi kelas: harus ada di daftar kelas yang tersedia
-                if (! in_array($kelas, self::DAFTAR_KELAS, true)) {
+                $parts = preg_split('/[\s\-]+/', $kelas);
+                $tingkat = Kelas::parseTingkat($parts[0] ?? '');
+                $rombel = (int) ($parts[1] ?? 0);
+
+                // Validasi kelas: format tingkat/rombel harus valid dan kelas harus terdaftar di master.
+                if (! in_array($tingkat, [10, 11, 12], true) || $rombel < 1) {
                     $skippedNisns[] = $nisn;
                     $skippedCount++;
 
@@ -257,8 +261,22 @@ class SiswaManajemenController extends Controller
                     continue;
                 }
 
-                // Validasi jurusan: harus ada di daftar jurusan yang tersedia
-                if (! in_array($jurusan, self::DAFTAR_JURUSAN, true)) {
+                // Validasi jurusan: harus terdaftar di master jurusan
+                $jurusanModel = Jurusan::where('nama_jurusan', $jurusan)->first();
+                if (! $jurusanModel) {
+                    $skippedNisns[] = $nisn;
+                    $skippedCount++;
+
+                    continue;
+                }
+
+                $kelasModel = Kelas::where('id_jurusan', $jurusanModel->id_jurusan)
+                    ->where('tingkat', $tingkat)
+                    ->where('rombel', $rombel)
+                    ->where('tahun', $tahun)
+                    ->first();
+
+                if (! $kelasModel) {
                     $skippedNisns[] = $nisn;
                     $skippedCount++;
 
@@ -270,12 +288,6 @@ class SiswaManajemenController extends Controller
                 if ($isOverwrite) {
                     $overwriteCount++;
                 }
-
-                $parts = preg_split('/[\s\-]+/', $kelas);
-                $tingkat = Kelas::parseTingkat($parts[0] ?? 10);
-                $rombel = (int) ($parts[1] ?? 1);
-
-                $kelasModel = Kelas::findOrCreateByNama($jurusan, $tingkat, $rombel, $tahun);
 
                 $updateData = [
                     'nama_lengkap' => $namaLengkap,
@@ -343,9 +355,42 @@ class SiswaManajemenController extends Controller
 
             // Gunakan titik koma (;) sebagai pemisah kolom
             fputcsv($handle, ['no', 'nisn', 'nama_lengkap', 'kelas', 'tahun', 'jurusan'], ';');
-            fputcsv($handle, [1, '0051234567', 'Ahmad Subagyo', 'X-1', '2026', 'Teknik Komputer & Jaringan'], ';');
+
+            $contohKelas = Kelas::with('jurusan')->orderBy('id_kelas')->first();
+            fputcsv($handle, [
+                1,
+                '0051234567',
+                'Ahmad Subagyo',
+                $contohKelas?->nama_kelas ?? '',
+                $contohKelas?->tahun ?? '',
+                $contohKelas?->jurusan?->nama_jurusan ?? '',
+            ], ';');
 
             fclose($handle);
         }, 200, $headers);
+    }
+
+    /**
+     * Memastikan kelas yang dipilih benar-benar terdaftar dan sesuai dengan jurusan serta tahun ajaran.
+     *
+     * @param  array<string, mixed>  $validated
+     */
+    private function resolveKelasTerpilih(array $validated): Kelas
+    {
+        $kelas = Kelas::with('jurusan')->find($validated['kelas']);
+
+        if (! $kelas || $kelas->jurusan?->nama_jurusan !== $validated['jurusan']) {
+            throw ValidationException::withMessages([
+                'kelas' => 'Kelas yang dipilih tidak sesuai dengan jurusan.',
+            ]);
+        }
+
+        if ((string) $kelas->tahun !== (string) $validated['tahun']) {
+            throw ValidationException::withMessages([
+                'kelas' => 'Kelas yang dipilih tidak sesuai dengan tahun ajaran.',
+            ]);
+        }
+
+        return $kelas;
     }
 }

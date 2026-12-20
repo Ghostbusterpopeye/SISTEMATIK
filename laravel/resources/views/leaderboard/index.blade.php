@@ -170,7 +170,7 @@
                         @endforeach
                     </select>
                     <button type="button" id="btnDropdownJurusan" class="lb-control-radius w-full flex items-center justify-between px-4 py-2.5 border border-gray-300 bg-white text-sm font-semibold text-gray-800 hover:border-[#7B1038] focus:outline-none transition cursor-pointer shadow-2xs">
-                        <span id="labelDropdownJurusan" class="truncate">{{ $jurusan ?? $daftarJurusan[0] }}</span>
+                        <span id="labelDropdownJurusan" class="truncate">{{ $jurusan ?? ($daftarJurusan[0] ?? 'Semua Jurusan') }}</span>
                         <svg id="arrowDropdownJurusan" class="w-4 h-4 text-gray-400 transition-transform duration-150 shrink-0 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                     </button>
                     <div id="menuDropdownJurusan" class="hidden absolute z-30 mt-1 w-full rounded-xl bg-white border border-slate-200 shadow-xl py-1 max-h-60 overflow-y-auto">

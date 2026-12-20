@@ -37,7 +37,7 @@ class MateriSiswaController extends Controller
             ->keyBy('id_materi');
 
         $singkatanJurusan = Jurusan::getSingkatan($siswa->jurusan);
-        $kelasPrefix = str_replace(' ', '', (string) ($siswa->kelas ?? 'X-1'));
+        $kelasPrefix = str_replace(' ', '', (string) ($siswa->kelas ?? ''));
 
         foreach ($materis as $index => $materi) {
             $pretest = $materi->quiz->where('tipe_test', 'pretest')->first();

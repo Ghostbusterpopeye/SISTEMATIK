@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Superadmin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Guru;
+use App\Models\Jurusan;
+use App\Models\Kelas;
 use App\Models\Materi;
 use App\Models\PenggunaSiswa;
 use App\Models\Quiz;
@@ -70,6 +72,13 @@ class SuperadminController extends Controller
         $quizCount = Quiz::count();
         $sertifikatCount = Sertifikat::count();
         $superadmin = Auth::guard('superadmin')->user();
+        $jurusans = Jurusan::orderBy('nama_jurusan')->get();
+        $kelases = Kelas::with('jurusan')
+            ->orderBy('id_jurusan')
+            ->orderBy('tingkat')
+            ->orderBy('rombel')
+            ->orderBy('tahun')
+            ->get();
 
         return view('superadmin.index', compact(
             'gurus',
@@ -81,7 +90,9 @@ class SuperadminController extends Controller
             'sertifikatCount',
             'menu',
             'superadmin',
-            'search'
+            'search',
+            'jurusans',
+            'kelases'
         ));
     }
 }
