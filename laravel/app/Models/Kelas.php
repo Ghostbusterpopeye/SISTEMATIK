@@ -91,4 +91,9 @@ class Kelas extends Model
     {
         return $this->hasMany(Materi::class, 'id_kelas', 'id_kelas');
     }
+
+    public function quiz()
+    {
+        return $this->hasManyThrough(Quiz::class, Materi::class, 'id_kelas', 'id_materi', 'id_kelas', 'id_materi');
+    }
 }

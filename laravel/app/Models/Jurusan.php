@@ -19,6 +19,16 @@ class Jurusan extends Model
         return $this->hasMany(Kelas::class, 'id_jurusan', 'id_jurusan');
     }
 
+    public function siswa()
+    {
+        return $this->hasManyThrough(PenggunaSiswa::class, Kelas::class, 'id_jurusan', 'id_kelas', 'id_jurusan', 'id_kelas');
+    }
+
+    public function materi()
+    {
+        return $this->hasManyThrough(Materi::class, Kelas::class, 'id_jurusan', 'id_kelas', 'id_jurusan', 'id_kelas');
+    }
+
     /**
      * Mengembalikan singkatan baku untuk jurusan (contoh: "Teknik Komputer & Jaringan" -> "TKJ").
      */
