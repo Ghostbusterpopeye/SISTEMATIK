@@ -1,0 +1,35 @@
+{
+  "name": "semester3testdatabase",
+  "version": "1.0.0",
+  "description": "Pengembangan Media Pembelajaran Digital Mata Pelajaran TIK Berbasis Website dan Mobile Application untuk Siswa SMKN 2 Jember",
+  "main": "loadtes.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "commit": "cz",
+    "prepare": "husky"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ghostbusterpopeye/SISTEMATIK.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Ghostbusterpopeye/SISTEMATIK/issues"
+  },
+  "homepage": "https://github.com/Ghostbusterpopeye/SISTEMATIK#readme",
+  "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "commitizen": "^5.0.1",
+    "cz-conventional-changelog": "^4.0.0",
+    "husky": "^9.1.7"
+  },
+  "config": {
+    "commitizen": {
+      "path": "cz-conventional-changelog"
+    }
+  }
+}
