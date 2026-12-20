@@ -4,7 +4,7 @@ import 'package:pretest_posttest_app/fitur/leaderboard/screens/leaderboard_scree
 import 'package:pretest_posttest_app/fitur/mesin_tes/services/api_quiz.dart';
 import 'package:pretest_posttest_app/fitur/mesin_tes/widgets/header_tes.dart';
 import 'package:pretest_posttest_app/fitur/profil/screens/profil_screen.dart';
-import 'package:pretest_posttest_app/inti/konstanta/warna_aplikasi.dart';
+import 'package:pretest_posttest_app/inti/tema/warna_aplikasi.dart';
 import 'package:pretest_posttest_app/inti/widgets/navigasi_bawah.dart';
 
 /// Halaman after submit quiz yang menampilkan ringkasan hasil pengerjaan kuis.

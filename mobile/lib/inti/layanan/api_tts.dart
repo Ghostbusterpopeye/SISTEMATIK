@@ -1,11 +1,11 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:audioplayers/audioplayers.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
-import 'package:http/http.dart' as http;
 import 'package:pretest_posttest_app/inti/konstanta/konfigurasi_api.dart';
 import 'package:pretest_posttest_app/inti/layanan/kesalahan_api.dart';
+import 'package:pretest_posttest_app/inti/layanan/klien_dio.dart';
 
 /// Status pemutaran Text-to-Speech (TTS).
 enum StatusTts {
@@ -90,46 +90,38 @@ class LayananTts {
     status.value = StatusTts.berhenti;
   }
 
-  /// Mengambil file audio biner MP3 dari endpoint POST /api/tts Laravel.
+  /// Mengambil file audio biner MP3 dari endpoint POST /api/siswa/tts Laravel.
   Future<Uint8List> _ambilAudioDariServer(String teks) async {
     // Batasi maksimal 2000 karakter sesuai validasi Laravel TtsController
     final potonganTeks =
         teks.length > 2000 ? teks.substring(0, 2000) : teks;
 
-    final uri = Uri.parse('${KonfigurasiApi.alamatDasar}/tts');
-
     try {
-      final response = await http
-          .post(
-            uri,
-            headers: {
-              'Accept': 'audio/mpeg',
-              'Content-Type': 'application/json',
-            },
-            body: jsonEncode({'text': potonganTeks}),
-          )
-          .timeout(const Duration(seconds: 25));
+      final response = await KlienDio.instance.post<dynamic>(
+        KonfigurasiApi.tts,
+        data: {'text': potonganTeks},
+        options: Options(
+          responseType: ResponseType.bytes,
+          headers: {'Accept': 'audio/mpeg'},
+        ),
+      );
 
-      if (response.statusCode == 200 && response.bodyBytes.isNotEmpty) {
-        return response.bodyBytes;
+      final bytes = _keBytes(response.data);
+      if (response.statusCode == 200 && bytes.isNotEmpty) {
+        return bytes;
       }
 
-      String pesanError = 'Gagal menghasilkan audio dari server.';
-      try {
-        final Map<String, dynamic> bodyJson = jsonDecode(response.body);
-        if (bodyJson.containsKey('message')) {
-          pesanError = bodyJson['message'].toString();
-        }
-      } catch (_) {}
-
-      throw KesalahanApi(pesanError, statusCode: response.statusCode);
-    } on TimeoutException {
-      throw const KesalahanApi(
-        'Server terlalu lama merespons. Periksa koneksi Anda.',
-      );
-    } on http.ClientException {
-      throw const KesalahanApi('Tidak dapat terhubung ke server Laravel TTS.');
+      throw const KesalahanApi('Gagal menghasilkan audio dari server.');
+    } on DioException catch (e) {
+      throw KlienDio.tanganiError(e);
     }
+  }
+
+  Uint8List _keBytes(dynamic data) {
+    if (data is Uint8List) return data;
+    if (data is List<int>) return Uint8List.fromList(data);
+    if (data is List) return Uint8List.fromList(data.cast<int>());
+    return Uint8List(0);
   }
 
   void dispose() {

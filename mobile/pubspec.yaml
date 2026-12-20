@@ -10,7 +10,6 @@ dependencies:
   flutter:
     sdk: flutter
   cupertino_icons: ^1.0.6
-  http: ^1.6.0
   audioplayers: ^6.7.1
   image_picker: ^1.2.4
   path_provider: ^2.1.6
@@ -21,6 +20,7 @@ dependencies:
   flutter_pdfview: ^1.4.5
   pdfx: ^2.11.0
   file_picker: ^13.4.1
+  dio: ^5.11.1
 
 dev_dependencies:
   flutter_test:

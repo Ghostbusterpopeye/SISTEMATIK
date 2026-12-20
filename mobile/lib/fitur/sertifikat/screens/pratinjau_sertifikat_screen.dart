@@ -6,7 +6,7 @@ import 'package:pretest_posttest_app/fitur/sertifikat/services/api_sertifikat.da
 import 'package:pretest_posttest_app/fitur/sertifikat/models/item_sertifikat.dart';
 import 'package:pretest_posttest_app/fitur/sertifikat/models/jenis_file_sertifikat.dart';
 import 'package:pretest_posttest_app/fitur/sertifikat/widgets/dialog_konfirmasi_sertifikat.dart';
-import 'package:pretest_posttest_app/inti/konstanta/warna_aplikasi.dart';
+import 'package:pretest_posttest_app/inti/tema/warna_aplikasi.dart';
 import 'package:pretest_posttest_app/inti/layanan/kesalahan_api.dart';
 import 'package:pretest_posttest_app/inti/layanan/penyimpan_file.dart';
 

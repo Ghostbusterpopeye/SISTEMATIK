@@ -9,17 +9,16 @@ use App\Http\Controllers\Api\TtsController as ApiTtsController; // Diimpor denga
 use Illuminate\Support\Facades\Route;
 
 // === PUBLIC ROUTES ===
-Route::post('/login/siswa', [AuthController::class, 'loginSiswa']);
-Route::post('/login/guru', [AuthController::class, 'loginGuru']);
+Route::middleware('throttle:5,1')->group(function () {
+    Route::post('/login/siswa', [AuthController::class, 'loginSiswa']);
+    Route::post('/login/guru', [AuthController::class, 'loginGuru']);
+});
 
 // Foto Profil Siswa Public (CORS enabled untuk mobile/web)
 Route::get('/siswa/foto/{path}', [AuthController::class, 'serveFoto'])->where('path', '.*');
 
-// TTS Public
-Route::post('/tts', [ApiTtsController::class, 'synthesize']);
-
 // === SISWA (token auth) ===
-Route::middleware('auth:sanctum')->prefix('siswa')->group(function () {
+Route::middleware(['auth:sanctum', 'throttle:60,1'])->prefix('siswa')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
 
     Route::get('/profil', [AuthController::class, 'profilSiswa']);
@@ -48,4 +47,6 @@ Route::middleware('auth:sanctum')->prefix('siswa')->group(function () {
     Route::post('/sertifikat', [SertifikatApiController::class, 'upload']);
     Route::delete('/sertifikat/{sertifikat}', [SertifikatApiController::class, 'destroy']);
 
+    // TTS
+    Route::post('/tts', [ApiTtsController::class, 'synthesize']);
 });

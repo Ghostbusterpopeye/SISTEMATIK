@@ -9,7 +9,7 @@ import 'package:pretest_posttest_app/fitur/sertifikat/models/item_sertifikat.dar
 import 'package:pretest_posttest_app/fitur/sertifikat/models/jenis_file_sertifikat.dart';
 import 'package:pretest_posttest_app/fitur/sertifikat/screens/sertifikat_screen.dart';
 import 'package:pretest_posttest_app/fitur/sertifikat/screens/upload_sertifikat_form_screen.dart';
-import 'package:pretest_posttest_app/inti/konstanta/warna_aplikasi.dart';
+import 'package:pretest_posttest_app/inti/tema/warna_aplikasi.dart';
 import 'package:pretest_posttest_app/inti/widgets/navigasi_bawah.dart';
 
 /// Halaman form upload sertifikat.

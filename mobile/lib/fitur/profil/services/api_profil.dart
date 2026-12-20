@@ -1,21 +1,23 @@
 import 'dart:typed_data';
 
+import 'package:dio/dio.dart';
 import 'package:pretest_posttest_app/fitur/autentikasi/models/pengguna_siswa.dart';
-import 'package:pretest_posttest_app/inti/layanan/klien_api.dart';
+import 'package:pretest_posttest_app/inti/konstanta/konfigurasi_api.dart';
+import 'package:pretest_posttest_app/inti/layanan/klien_dio.dart';
 
 class LayananProfil {
-  LayananProfil({KlienApi? api}) : _api = api ?? klienApi;
+  LayananProfil({Dio? dio}) : _dio = dio ?? KlienDio.instance;
 
-  final KlienApi _api;
+  final Dio _dio;
 
   Future<PenggunaSiswa> ambil() async {
-    final response = await _api.getJson('siswa/profil');
+    final response = await _dio.getJson(KonfigurasiApi.profilSiswa);
     return _pengguna(response);
   }
 
   Future<PenggunaSiswa> ubahNama(String nama) async {
-    final response = await _api.putJson(
-      'siswa/profil',
+    final response = await _dio.putJson(
+      KonfigurasiApi.profilSiswa,
       {'nama_lengkap': nama},
     );
     return _pengguna(response);
@@ -25,7 +27,7 @@ class LayananProfil {
     required String lama,
     required String baru,
   }) async {
-    await _api.putJson('siswa/profil/password', {
+    await _dio.putJson(KonfigurasiApi.passwordProfilSiswa, {
       'password_lama': lama,
       'password_baru': baru,
       'password_baru_confirmation': baru,
@@ -36,8 +38,8 @@ class LayananProfil {
     required String namaFile,
     required Uint8List bytes,
   }) async {
-    final response = await _api.postFile(
-      'siswa/profil/foto',
+    final response = await _dio.postFile(
+      KonfigurasiApi.fotoProfilSiswa,
       field: 'foto',
       filename: namaFile,
       bytes: bytes,
@@ -50,11 +52,15 @@ class LayananProfil {
   }
 
   Future<void> hapusFoto() async {
-    await _api.delete('siswa/profil/foto');
+    await _dio.deleteJson(KonfigurasiApi.fotoProfilSiswa);
   }
 
   Future<void> keluar() async {
-    await _api.postJson('siswa/logout', const {});
+    await _dio.postJson(
+      KonfigurasiApi.logoutSiswa,
+      const {},
+      tanganiSesiBerakhir: false,
+    );
   }
 
   PenggunaSiswa _pengguna(Map<String, dynamic> response) {

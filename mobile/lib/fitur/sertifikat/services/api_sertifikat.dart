@@ -1,9 +1,11 @@
 import 'dart:typed_data';
 
+import 'package:dio/dio.dart';
+import 'package:pretest_posttest_app/inti/konstanta/konfigurasi_api.dart';
 import 'package:pretest_posttest_app/inti/layanan/cache_lokal.dart';
 import 'package:pretest_posttest_app/fitur/sertifikat/models/item_sertifikat.dart';
 import 'package:pretest_posttest_app/inti/layanan/kesalahan_api.dart';
-import 'package:pretest_posttest_app/inti/layanan/klien_api.dart';
+import 'package:pretest_posttest_app/inti/layanan/klien_dio.dart';
 
 class HasilSertifikat {
   const HasilSertifikat(this.daftar, this.dariCache);
@@ -13,13 +15,13 @@ class HasilSertifikat {
 }
 
 class LayananSertifikat {
-  LayananSertifikat({KlienApi? api}) : _api = api ?? klienApi;
+  LayananSertifikat({Dio? dio}) : _dio = dio ?? KlienDio.instance;
 
-  final KlienApi _api;
+  final Dio _dio;
   static const String _keyCache = 'sertifikat_siswa';
 
   Future<List<ItemSertifikat>> daftar() async {
-    final response = await _api.getJson('siswa/sertifikat');
+    final response = await _dio.getJson(KonfigurasiApi.sertifikatSiswa);
     final data = response['data'];
     if (data is! List) {
       throw const FormatException('Daftar sertifikat dari server tidak valid.');
@@ -68,7 +70,7 @@ class LayananSertifikat {
   }
 
   Future<Uint8List> unduh(int idSertifikat) =>
-      _api.getBytes('siswa/sertifikat/$idSertifikat/download');
+      _dio.getBytes(KonfigurasiApi.unduhSertifikatSiswa(idSertifikat));
 
   Future<ItemSertifikat> unggah({
     required String judul,
@@ -92,8 +94,8 @@ class LayananSertifikat {
       fields['deskripsi'] = deskripsi;
     }
 
-    final response = await _api.postFile(
-      'siswa/sertifikat',
+    final response = await _dio.postFile(
+      KonfigurasiApi.sertifikatSiswa,
       field: 'file_sertifikat',
       filename: namaFile,
       bytes: bytes,
@@ -129,6 +131,6 @@ class LayananSertifikat {
   }
 
   Future<void> hapus(int idSertifikat) async {
-    await _api.delete('siswa/sertifikat/$idSertifikat');
+    await _dio.deleteJson(KonfigurasiApi.sertifikatSiswaById(idSertifikat));
   }
 }
