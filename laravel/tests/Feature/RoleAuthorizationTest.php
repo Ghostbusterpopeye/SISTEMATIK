@@ -41,7 +41,7 @@ class RoleAuthorizationTest extends TestCase
             'id_jurusan' => $jurusan->id_jurusan,
             'tingkat' => 10,
             'rombel' => 1,
-            'tahun' => 2026,
+            'tahun' => '2026',
         ]);
 
         $this->siswa = PenggunaSiswa::create([

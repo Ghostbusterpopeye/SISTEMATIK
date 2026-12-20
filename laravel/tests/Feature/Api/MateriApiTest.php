@@ -336,7 +336,7 @@ class MateriApiTest extends TestCase
         ]);
     }
 
-    private function buatKelas(int $tingkat, int $rombel, int $tahun = 2026): Kelas
+    private function buatKelas(int $tingkat, int $rombel, string $tahun = '2026'): Kelas
     {
         $jurusan = Jurusan::firstOrCreate(['nama_jurusan' => 'Teknik Komputer & Jaringan']);
 

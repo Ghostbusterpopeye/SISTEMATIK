@@ -47,7 +47,7 @@ class SuperadminManagementTest extends TestCase
             'id_jurusan' => $this->jurusan->id_jurusan,
             'tingkat' => 10,
             'rombel' => 1,
-            'tahun' => 2026,
+            'tahun' => '2026',
         ]);
 
         $this->guru = Guru::create([
@@ -150,7 +150,7 @@ class SuperadminManagementTest extends TestCase
                 'nisn' => '0051234571',
                 'nama_lengkap' => 'Andi Sultan',
                 'kelas' => 'X 1',
-                'tahun' => 2026,
+                'tahun' => '2026',
                 'jurusan' => 'Teknik Komputer & Jaringan',
                 'password' => 'password123',
             ]);
@@ -179,7 +179,7 @@ class SuperadminManagementTest extends TestCase
                 'nisn' => $siswa->nisn,
                 'nama_lengkap' => 'Andi Pratama Putra',
                 'kelas' => 'X 1',
-                'tahun' => 2026,
+                'tahun' => '2026',
                 'jurusan' => 'Teknik Komputer & Jaringan',
             ]);
 
@@ -228,7 +228,7 @@ class SuperadminManagementTest extends TestCase
                 'judul_materi' => 'Dasar Jaringan Komputer',
                 'nip' => $this->guru->nip,
                 'kelas' => '10 1',
-                'tahun' => 2026,
+                'tahun' => '2026',
                 'jurusan' => 'Teknik Komputer & Jaringan',
                 'isi_materi' => 'Pengenalan jaringan komputer dasar.',
                 'upload_file' => $file,
@@ -258,7 +258,7 @@ class SuperadminManagementTest extends TestCase
                 'judul_materi' => 'Dasar Jaringan Komputer Lanjutan',
                 'nip' => $this->guru->nip,
                 'kelas' => '10 1',
-                'tahun' => 2026,
+                'tahun' => '2026',
                 'jurusan' => 'Teknik Komputer & Jaringan',
                 'isi_materi' => 'Deskripsi baru',
             ]);

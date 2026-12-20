@@ -16,7 +16,7 @@ class SertifikatController extends Controller
         $siswa = $request->user();
 
         $sertifikat = Sertifikat::where('nisn', $siswa->nisn)
-            ->with(['materi.guru'])
+            ->with(['materi.guru', 'kategori'])
             ->latest()
             ->get()
             ->map(function (Sertifikat $item) {
@@ -25,12 +25,17 @@ class SertifikatController extends Controller
                 return [
                     'id_sertifikat' => $item->id_sertifikat,
                     'judul_sertifikat' => $item->judul_sertifikat,
+                    'kategori' => $item->kategori?->nama_kategori,
                     'penerbit' => $item->penerbit,
                     'deskripsi' => $item->deskripsi,
                     'tanggal_terbit' => $item->tanggal_terbit?->format('Y-m-d'),
                     'tipe_sertifikat' => $item->tipe_sertifikat,
+                    'terverifikasi' => $item->terverifikasi,
                     'file_url' => $item->file_sertifikat
                         ? Storage::disk('public')->url($item->file_sertifikat)
+                        : null,
+                    'badge_url' => $item->badge_url
+                        ? Storage::disk('public')->url($item->badge_url)
                         : null,
                     'guru' => $guru
                         ? ['nip' => $guru->nip, 'nama_lengkap' => $guru->nama_lengkap]

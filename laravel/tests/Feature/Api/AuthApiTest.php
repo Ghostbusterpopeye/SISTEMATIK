@@ -33,7 +33,7 @@ class AuthApiTest extends TestCase
             ->assertJsonPath('user.nama_lengkap', 'Andi Pratama')
             ->assertJsonPath('user.kelas', 'X-1')
             ->assertJsonPath('user.jurusan', 'Teknik Komputer & Jaringan')
-            ->assertJsonPath('user.tahun', 2026)
+            ->assertJsonPath('user.tahun', '2026')
             ->assertJsonPath('user.poin', 0)
             ->assertJsonStructure([
                 'message',
@@ -328,7 +328,7 @@ class AuthApiTest extends TestCase
             'id_jurusan' => $jurusan->id_jurusan,
             'tingkat' => 10,
             'rombel' => 1,
-            'tahun' => 2026,
+            'tahun' => '2026',
         ]);
 
         return PenggunaSiswa::create([

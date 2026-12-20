@@ -22,7 +22,7 @@ class Guru extends Authenticatable
         'nip', 'nik', 'nama_lengkap', 'password', 'foto_profile', 'dibuat_oleh',
     ];
 
-    protected $hidden = ['password'];
+    protected $hidden = ['password', 'remember_token'];
 
     protected function casts(): array
     {

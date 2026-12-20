@@ -30,7 +30,7 @@ class SertifikatSiswaController extends Controller
         $sertifikat = Sertifikat::where('nisn', $nisn)
             ->when($dari, fn ($q) => $q->whereDate('tanggal_terbit', '>=', $dari->toDateString()))
             ->when($sampai, fn ($q) => $q->whereDate('tanggal_terbit', '<=', $sampai->toDateString()))
-            ->with(['materi'])
+            ->with(['materi', 'kategori'])
             ->orderByDesc('tanggal_terbit')
             ->latest()
             ->get();

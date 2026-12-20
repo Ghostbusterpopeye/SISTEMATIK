@@ -4,6 +4,7 @@ namespace Tests\Feature\Api;
 
 use App\Models\Guru;
 use App\Models\Jurusan;
+use App\Models\KategoriSertifikat;
 use App\Models\Kelas;
 use App\Models\Materi;
 use App\Models\PenggunaSiswa;
@@ -18,7 +19,7 @@ class SertifikatApiTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_daftar_sertifikat_siswa_dengan_guru(): void
+    public function test_daftar_sertifikat_siswa_dengan_kategori_string_dan_guru(): void
     {
         Storage::fake('public');
         $jurusan = Jurusan::firstOrCreate(['nama_jurusan' => 'Teknik Komputer & Jaringan']);
@@ -26,7 +27,7 @@ class SertifikatApiTest extends TestCase
             'id_jurusan' => $jurusan->id_jurusan,
             'tingkat' => 10,
             'rombel' => 1,
-            'tahun' => 2026,
+            'tahun' => '2026',
         ]);
         $siswa = $this->buatSiswa($kelas, '0051234561', 'Andi Pratama');
         $siswaLain = $this->buatSiswa($kelas, '0051234562', 'Bagus Wijaya');
@@ -42,15 +43,18 @@ class SertifikatApiTest extends TestCase
             'judul_materi' => 'Dasar Jaringan',
             'isi_materi' => 'Isi materi.',
         ]);
+        $kategori = KategoriSertifikat::create(['nama_kategori' => 'Pelatihan']);
 
         Sertifikat::create([
             'nisn' => $siswa->nisn,
             'id_materi' => $materi->id_materi,
             'judul_sertifikat' => 'Sertifikat Dasar Jaringan',
+            'id_kategori' => $kategori->id_kategori,
             'penerbit' => 'SMKN 2 Jember',
             'deskripsi' => 'Sertifikat penyelesaian materi.',
             'file_sertifikat' => 'sertifikat/andi-jaringan.pdf',
             'tipe_sertifikat' => 'materi',
+            'terverifikasi' => true,
             'tanggal_terbit' => '2026-07-01',
         ]);
         // Sertifikat milik siswa lain → tidak ikut
@@ -72,17 +76,22 @@ class SertifikatApiTest extends TestCase
                 'data' => [[
                     'id_sertifikat',
                     'judul_sertifikat',
+                    'kategori',
                     'penerbit',
                     'deskripsi',
                     'tanggal_terbit',
                     'tipe_sertifikat',
+                    'terverifikasi',
                     'file_url',
+                    'badge_url',
                     'guru',
                     'materi',
                 ]],
             ])
             ->assertJsonPath('data.0.judul_sertifikat', 'Sertifikat Dasar Jaringan')
+            ->assertJsonPath('data.0.kategori', 'Pelatihan')
             ->assertJsonPath('data.0.tipe_sertifikat', 'materi')
+            ->assertJsonPath('data.0.terverifikasi', true)
             ->assertJsonPath('data.0.file_url', Storage::disk('public')->url('sertifikat/andi-jaringan.pdf'))
             ->assertJsonPath('data.0.guru.nip', $guru->nip)
             ->assertJsonPath('data.0.guru.nama_lengkap', $guru->nama_lengkap)
@@ -98,7 +107,7 @@ class SertifikatApiTest extends TestCase
             'id_jurusan' => $jurusan->id_jurusan,
             'tingkat' => 10,
             'rombel' => 1,
-            'tahun' => 2026,
+            'tahun' => '2026',
         ]);
         $siswa = $this->buatSiswa($kelas, '0051234561', 'Andi Pratama');
 
@@ -114,6 +123,7 @@ class SertifikatApiTest extends TestCase
             ->getJson('/api/siswa/sertifikat')
             ->assertOk()
             ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.kategori', null)
             ->assertJsonPath('data.0.guru', null)
             ->assertJsonPath('data.0.materi', null);
     }
@@ -126,7 +136,7 @@ class SertifikatApiTest extends TestCase
             'id_jurusan' => $jurusan->id_jurusan,
             'tingkat' => 10,
             'rombel' => 1,
-            'tahun' => 2026,
+            'tahun' => '2026',
         ]);
         $siswa = $this->buatSiswa($kelas, '0051234561', 'Andi Pratama');
         $sertifikat = Sertifikat::create([
@@ -151,7 +161,7 @@ class SertifikatApiTest extends TestCase
             'id_jurusan' => $jurusan->id_jurusan,
             'tingkat' => 10,
             'rombel' => 1,
-            'tahun' => 2026,
+            'tahun' => '2026',
         ]);
         $siswa = $this->buatSiswa($kelas, '0051234561', 'Andi Pratama');
         $siswaLain = $this->buatSiswa($kelas, '0051234562', 'Bagus Wijaya');
@@ -178,7 +188,7 @@ class SertifikatApiTest extends TestCase
             'id_jurusan' => $jurusan->id_jurusan,
             'tingkat' => 10,
             'rombel' => 1,
-            'tahun' => 2026,
+            'tahun' => '2026',
         ]);
         $siswa = $this->buatSiswa($kelas, '0051234561', 'Andi Pratama');
 
@@ -202,7 +212,7 @@ class SertifikatApiTest extends TestCase
             'id_jurusan' => $jurusan->id_jurusan,
             'tingkat' => 10,
             'rombel' => 1,
-            'tahun' => 2026,
+            'tahun' => '2026',
         ]);
         $siswa = $this->buatSiswa($kelas, '0051234561', 'Andi Pratama');
 
@@ -229,7 +239,7 @@ class SertifikatApiTest extends TestCase
             'id_jurusan' => $jurusan->id_jurusan,
             'tingkat' => 10,
             'rombel' => 1,
-            'tahun' => 2026,
+            'tahun' => '2026',
         ]);
         $siswa = $this->buatSiswa($kelas, '0051234561', 'Andi Pratama');
 

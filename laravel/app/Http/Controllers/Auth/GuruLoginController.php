@@ -40,7 +40,7 @@ class GuruLoginController extends Controller
 
         // Coba login sebagai superadmin terlebih dahulu (hanya dengan NIP)
         if (strlen($identifier) === 18) {
-            if (Auth::guard('superadmin')->attempt(['nip' => $identifier, 'password' => $password], false)) {
+            if (Auth::guard('superadmin')->attempt(['nip' => $identifier, 'password' => $password], $request->boolean('remember'))) {
                 $request->session()->regenerate();
                 $superadmin = Auth::guard('superadmin')->user();
 
@@ -52,7 +52,7 @@ class GuruLoginController extends Controller
         // Coba login sebagai guru dengan NIP (18 digit)
         if (strlen($identifier) === 18) {
             $guru = \App\Models\Guru::where('nip', $identifier)->first();
-            if ($guru && Auth::guard('guru')->attempt(['id' => $guru->id, 'password' => $password], false)) {
+            if ($guru && Auth::guard('guru')->attempt(['id' => $guru->id, 'password' => $password], $request->boolean('remember'))) {
                 $request->session()->regenerate();
 
                 return redirect()->route('materi.index')
@@ -63,7 +63,7 @@ class GuruLoginController extends Controller
         // Coba login sebagai guru dengan NIK (16 digit)
         if (strlen($identifier) === 16) {
             $guru = \App\Models\Guru::where('nik', $identifier)->first();
-            if ($guru && Auth::guard('guru')->attempt(['id' => $guru->id, 'password' => $password], false)) {
+            if ($guru && Auth::guard('guru')->attempt(['id' => $guru->id, 'password' => $password], $request->boolean('remember'))) {
                 $request->session()->regenerate();
 
                 return redirect()->route('materi.index')

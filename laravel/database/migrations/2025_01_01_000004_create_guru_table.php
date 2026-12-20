@@ -13,9 +13,10 @@ return new class extends Migration
             $table->string('nip', 18)->nullable()->unique();
             $table->string('nik', 16)->nullable()->unique();
             $table->string('nama_lengkap', 60);
-            $table->string('password', 60);
-            $table->string('foto_profile', 65)->nullable();
+            $table->string('password');
+            $table->string('foto_profile')->nullable();
             $table->string('dibuat_oleh', 18)->nullable();
+            $table->rememberToken();
             $table->timestamps();
 
             $table->foreign('dibuat_oleh')->references('nip')->on('super_admin')->onDelete('set null');

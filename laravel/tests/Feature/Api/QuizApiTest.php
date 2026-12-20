@@ -339,7 +339,7 @@ class QuizApiTest extends TestCase
             'id_jurusan' => $jurusan->id_jurusan,
             'tingkat' => 10,
             'rombel' => 1,
-            'tahun' => 2026,
+            'tahun' => '2026',
         ]);
 
         return PenggunaSiswa::create([
@@ -373,7 +373,7 @@ class QuizApiTest extends TestCase
             'id_jurusan' => $jurusan->id_jurusan,
             'tingkat' => 10,
             'rombel' => 2,
-            'tahun' => 2026,
+            'tahun' => '2026',
         ]);
         $guru = Guru::create([
             'nip' => '198712345678901235',

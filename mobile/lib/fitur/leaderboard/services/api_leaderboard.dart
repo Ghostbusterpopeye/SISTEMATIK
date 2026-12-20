@@ -74,26 +74,7 @@ class LayananLeaderboard {
         '&limit=$_batasHalaman&offset=$offset';
 
     try {
-      // Panggil API Laravel: GET /api/siswa/leaderboard
-      // (dengan query parameter tipe_leaderboard, limit, offset;
-      //  atau ?materi_id=... saat mode "Permateri").
       final response = await KlienApi.get(path);
-      // Contoh JSON response dari API:
-      // {
-      //   "kelas": "X-1",
-      //   "jurusan": "Teknik Komputer & Jaringan",
-      //   "total_siswa": 35,
-      //   "data": [
-      //     {
-      //       "nama": "Andi Pratama",
-      //       "poin_pretest": 100,
-      //       "poin_posttest": 90,
-      //       "total_poin": 190,
-      //       "peringkat": 1
-      //     },
-      //     ...
-      //   ]
-      // }
       final data = KlienApi.bacaJson(response);
 
       if (response.statusCode == 200 && data['data'] is List) {

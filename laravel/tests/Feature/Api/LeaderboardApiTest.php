@@ -24,13 +24,13 @@ class LeaderboardApiTest extends TestCase
             'id_jurusan' => $jurusan->id_jurusan,
             'tingkat' => 10,
             'rombel' => 1,
-            'tahun' => 2026,
+            'tahun' => '2026',
         ]);
         $kelasLain = Kelas::create([
             'id_jurusan' => $jurusan->id_jurusan,
             'tingkat' => 10,
             'rombel' => 2,
-            'tahun' => 2026,
+            'tahun' => '2026',
         ]);
 
         $siswa = $this->buatSiswa($kelas, '0051234561', 'Andi Pratama');
@@ -88,13 +88,13 @@ class LeaderboardApiTest extends TestCase
             'id_jurusan' => $jurusan->id_jurusan,
             'tingkat' => 10,
             'rombel' => 1,
-            'tahun' => 2026,
+            'tahun' => '2026',
         ]);
         $kelasTahunLain = Kelas::create([
             'id_jurusan' => $jurusan->id_jurusan,
             'tingkat' => 10,
             'rombel' => 1,
-            'tahun' => 2025,
+            'tahun' => '2025',
         ]);
 
         $siswa = $this->buatSiswa($kelas, '0051234561', 'Andi Pratama');

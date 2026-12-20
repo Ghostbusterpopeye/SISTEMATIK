@@ -17,7 +17,6 @@ class Kelas extends Model
         return [
             'tingkat' => 'integer',
             'rombel' => 'integer',
-            'tahun' => 'integer',
         ];
     }
 
@@ -70,7 +69,7 @@ class Kelas extends Model
         return $this->nama_kelas;
     }
 
-    public static function findOrCreateByNama(string $namaJurusan, int|string $tingkat, int $rombel, int|string $tahun): self
+    public static function findOrCreateByNama(string $namaJurusan, int|string $tingkat, int $rombel, string $tahun): self
     {
         $jurusan = Jurusan::firstOrCreate(['nama_jurusan' => $namaJurusan]);
         $tingkatInt = self::parseTingkat($tingkat);

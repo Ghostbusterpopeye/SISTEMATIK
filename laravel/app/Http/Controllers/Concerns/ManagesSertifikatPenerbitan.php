@@ -25,7 +25,7 @@ trait ManagesSertifikatPenerbitan
 
     public function index()
     {
-        $sertifikat = Sertifikat::with(['siswa.kelas.jurusan', 'materi'])
+        $sertifikat = Sertifikat::with(['siswa.kelas.jurusan', 'materi', 'kategori'])
             ->latest()
             ->get();
 
@@ -179,6 +179,7 @@ trait ManagesSertifikatPenerbitan
 
         $folder = $this->sertifikatStorageFolder();
         $fileSertifikat = $request->file('file_sertifikat');
+        $hashFilePertama = hash_file('sha256', $fileSertifikat->getRealPath());
         $tanggalTerbit = now();
         $namaPenerbit = $validated['penerbit'] ?? 'SMKN 2 Jember';
         $idMateri = ! empty($validated['id_materi']) ? (int) $validated['id_materi'] : null;
@@ -197,6 +198,9 @@ trait ManagesSertifikatPenerbitan
                 $pathFile = $namaFileBaru;
             }
 
+            // Sertakan NISN & UUID agar unggahan ulang berkas/template yang sama tidak menabrak unique file_hash.
+            $hashFile = hash('sha256', $hashFilePertama.'|'.$nisn.'|'.Str::uuid());
+
             Sertifikat::create([
                 'nisn' => $nisn,
                 'id_materi' => $idMateri,
@@ -205,6 +209,7 @@ trait ManagesSertifikatPenerbitan
                 'tanggal_terbit' => $tanggalTerbit,
                 'deskripsi' => $validated['deskripsi'] ?? null,
                 'file_sertifikat' => $pathFile,
+                'file_hash' => $hashFile,
                 'tipe_sertifikat' => $idMateri ? 'materi' : 'mandiri',
             ]);
 

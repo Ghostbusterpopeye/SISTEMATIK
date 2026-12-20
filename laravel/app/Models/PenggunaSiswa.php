@@ -22,7 +22,7 @@ class PenggunaSiswa extends Authenticatable
         'nisn', 'nama_lengkap', 'id_kelas', 'password', 'foto_profile', 'dibuat_oleh',
     ];
 
-    protected $hidden = ['password'];
+    protected $hidden = ['password', 'remember_token'];
 
     protected function casts(): array
     {

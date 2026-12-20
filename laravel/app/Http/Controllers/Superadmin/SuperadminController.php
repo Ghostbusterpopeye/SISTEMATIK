@@ -48,7 +48,7 @@ class SuperadminController extends Controller
                     ->orWhereHas('kelas', function ($kq) use ($search) {
                         $kq->where('tingkat', 'like', "%{$search}%")
                             ->orWhere('rombel', 'like', "%{$search}%")
-                            ->orWhereRaw("CAST(tahun AS CHAR) LIKE ?", ["%{$search}%"])
+                            ->orWhere('tahun', 'like', "%{$search}%")
                             ->orWhereHas('jurusan', function ($jq) use ($search) {
                                 $jq->where('nama_jurusan', 'like', "%{$search}%");
                             });

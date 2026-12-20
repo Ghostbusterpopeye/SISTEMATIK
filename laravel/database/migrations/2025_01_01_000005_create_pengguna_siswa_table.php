@@ -12,9 +12,10 @@ return new class extends Migration
             $table->string('nisn', 10)->primary();
             $table->string('nama_lengkap', 60);
             $table->unsignedBigInteger('id_kelas');
-            $table->string('password', 60);
-            $table->string('foto_profile', 65)->nullable();
+            $table->string('password');
+            $table->string('foto_profile')->nullable();
             $table->string('dibuat_oleh', 18)->nullable();
+            $table->rememberToken();
             $table->timestamps();
 
             $table->foreign('id_kelas')->references('id_kelas')->on('kelas');

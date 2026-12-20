@@ -55,7 +55,7 @@ class SiswaManajemenController extends Controller
             'nisn' => ['required', 'digits:10', 'unique:pengguna_siswa,nisn'],
             'nama_lengkap' => ['required', 'string', 'max:60', 'regex:/^[a-zA-Z\s]+$/'],
             'kelas' => ['required', 'in:'.implode(',', self::DAFTAR_KELAS)],
-            'tahun' => ['required', 'integer', 'digits:4'],
+            'tahun' => ['required', 'digits:4'],
             'jurusan' => ['required', 'in:'.implode(',', self::DAFTAR_JURUSAN)],
             'password' => ['required', 'string', 'min:6'],
             'foto_profile' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:5120'],
@@ -72,7 +72,7 @@ class SiswaManajemenController extends Controller
         $tingkat = Kelas::parseTingkat($parts[0] ?? 10);
         $rombel = (int) ($parts[1] ?? 1);
 
-        $kelasModel = Kelas::findOrCreateByNama($validated['jurusan'], $tingkat, $rombel, (int) $validated['tahun']);
+        $kelasModel = Kelas::findOrCreateByNama($validated['jurusan'], $tingkat, $rombel, $validated['tahun']);
 
         $fotoProfilePath = null;
         if ($request->hasFile('foto_profile')) {
@@ -103,7 +103,7 @@ class SiswaManajemenController extends Controller
             'nisn' => ['required', 'digits:10', Rule::unique('pengguna_siswa', 'nisn')->ignore($siswa->nisn, 'nisn')],
             'nama_lengkap' => ['required', 'string', 'max:60', 'regex:/^[a-zA-Z\s]+$/'],
             'kelas' => ['required', 'in:'.implode(',', self::DAFTAR_KELAS)],
-            'tahun' => ['required', 'integer', 'digits:4'],
+            'tahun' => ['required', 'digits:4'],
             'jurusan' => ['required', 'in:'.implode(',', self::DAFTAR_JURUSAN)],
             'password' => ['nullable', 'string', 'min:6'],
             'foto_profile' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:5120'],
@@ -120,7 +120,7 @@ class SiswaManajemenController extends Controller
         $tingkat = Kelas::parseTingkat($parts[0] ?? 10);
         $rombel = (int) ($parts[1] ?? 1);
 
-        $kelasModel = Kelas::findOrCreateByNama($validated['jurusan'], $tingkat, $rombel, (int) $validated['tahun']);
+        $kelasModel = Kelas::findOrCreateByNama($validated['jurusan'], $tingkat, $rombel, $validated['tahun']);
 
         $dataToUpdate = [
             'nisn' => $validated['nisn'],

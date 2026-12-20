@@ -13,7 +13,7 @@ return new class extends Migration
             $table->unsignedTinyInteger('id_jurusan');
             $table->unsignedTinyInteger('tingkat')->comment('10');
             $table->unsignedTinyInteger('rombel')->comment('nomor rombongan belajar: 1, 2');
-            $table->year('tahun');
+            $table->string('tahun', 4);
             $table->timestamps();
 
             $table->unique(['id_jurusan', 'tingkat', 'rombel', 'tahun'], 'kelas_jurusan_tingkat_rombel_tahun_unique');
