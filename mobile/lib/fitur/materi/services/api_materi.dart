@@ -1,8 +1,10 @@
 import 'dart:typed_data';
 
+import 'package:dio/dio.dart';
+import 'package:pretest_posttest_app/inti/konstanta/konfigurasi_api.dart';
 import 'package:pretest_posttest_app/inti/layanan/cache_lokal.dart';
 import 'package:pretest_posttest_app/fitur/materi/models/model_materi.dart';
-import 'package:pretest_posttest_app/inti/layanan/klien_api.dart';
+import 'package:pretest_posttest_app/inti/layanan/klien_dio.dart';
 
 class HasilMateri {
   const HasilMateri(this.daftar, this.dariCache);
@@ -12,13 +14,13 @@ class HasilMateri {
 }
 
 class LayananMateri {
-  LayananMateri({KlienApi? api}) : _api = api ?? klienApi;
+  LayananMateri({Dio? dio}) : _dio = dio ?? KlienDio.instance;
 
-  final KlienApi _api;
+  final Dio _dio;
   static const String _keyCache = 'materi_siswa';
 
   Future<List<ModelMateri>> daftar() async {
-    final response = await _api.getJson('siswa/materi');
+    final response = await _dio.getJson(KonfigurasiApi.materiSiswa);
     final data = response['data'];
     if (data is! List) {
       throw const FormatException('Daftar materi dari server tidak valid.');
@@ -55,7 +57,8 @@ class LayananMateri {
   }
 
   Future<ModelMateri> detail(int idMateri) async {
-    final response = await _api.getJson('siswa/materi/$idMateri');
+    final response =
+        await _dio.getJson(KonfigurasiApi.materiSiswaById(idMateri));
     final data = response['data'];
     if (data is! Map<String, dynamic>) {
       throw const FormatException('Detail materi dari server tidak valid.');
@@ -66,8 +69,8 @@ class LayananMateri {
   Future<ModelMateri> ambilDetailMateri(int idMateri) => detail(idMateri);
 
   Future<bool> tandaiSelesai(int idMateri) async {
-    final response = await _api.postJson(
-      'siswa/materi/$idMateri/selesai',
+    final response = await _dio.postJson(
+      KonfigurasiApi.selesaiMateriSiswa(idMateri),
       const {},
     );
     final selesai = response['is_selesai'];
@@ -78,5 +81,5 @@ class LayananMateri {
   }
 
   Future<Uint8List> unduhFile(int idMateri) =>
-      _api.getBytes('siswa/materi/$idMateri/file');
+      _dio.getBytes(KonfigurasiApi.fileMateriSiswa(idMateri));
 }

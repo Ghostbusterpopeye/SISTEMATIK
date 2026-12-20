@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:pretest_posttest_app/inti/konstanta/warna_aplikasi.dart';
+import 'package:pretest_posttest_app/inti/tema/warna_aplikasi.dart';
 
 /// Kartu yang menampilkan teks soal saat ini, dan jika ada,
 /// blok kode monospace di atasnya.

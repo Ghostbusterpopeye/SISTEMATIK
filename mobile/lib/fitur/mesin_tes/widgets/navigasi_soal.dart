@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:pretest_posttest_app/inti/konstanta/warna_aplikasi.dart';
+import 'package:pretest_posttest_app/inti/tema/warna_aplikasi.dart';
 
 /// Baris bawah dengan kontrol Back / "Soal X/Y" / Next.
 ///

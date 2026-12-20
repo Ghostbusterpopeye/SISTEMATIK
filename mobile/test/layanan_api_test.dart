@@ -1,48 +1,71 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
 import 'package:pretest_posttest_app/fitur/mesin_tes/services/api_quiz.dart';
 import 'package:pretest_posttest_app/fitur/mesin_tes/models/soal.dart';
-import 'package:pretest_posttest_app/inti/layanan/klien_api.dart';
+import 'package:pretest_posttest_app/inti/layanan/klien_dio.dart';
+import 'package:pretest_posttest_app/inti/layanan/sesi_pengguna.dart';
 
-class _ClientPalsu extends http.BaseClient {
-  _ClientPalsu(this.penanganRequest);
+class _AdapterPalsu implements HttpClientAdapter {
+  _AdapterPalsu(this.penanganRequest);
 
-  final Future<http.Response> Function(http.BaseRequest) penanganRequest;
+  final Future<ResponseBody> Function(RequestOptions, String?) penanganRequest;
 
   @override
-  Future<http.StreamedResponse> send(http.BaseRequest request) async {
-    final response = await penanganRequest(request);
-    return http.StreamedResponse(
-      Stream<Uint8List>.value(response.bodyBytes),
-      response.statusCode,
-      headers: response.headers,
-    );
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    final potongan = <int>[];
+    if (requestStream != null) {
+      await for (final chunk in requestStream) {
+        potongan.addAll(chunk);
+      }
+    }
+    final body = potongan.isEmpty ? null : utf8.decode(potongan);
+    return penanganRequest(options, body);
   }
+
+  @override
+  void close({bool force = false}) {}
 }
 
 void main() {
   test('submit quiz mengirim token dan kunci pilihan dari opsi terpilih',
       () async {
+    await SesiPengguna.simpan(
+      token: 'token-tes',
+      pengguna: const {'nama_lengkap': 'Siswa Tes'},
+      kedaluwarsa: DateTime.now().add(const Duration(days: 30)),
+    );
+
+    final adapterAsli = KlienDio.instance.httpClientAdapter;
     String? requestPath;
     Map<String, dynamic>? requestBody;
-    final client = _ClientPalsu((request) async {
-      requestPath = request.url.path;
-      expect(request.headers['Authorization'], 'Bearer token-tes');
-      expect(request.headers['Accept'], 'application/json');
-      requestBody =
-          jsonDecode((request as http.Request).body) as Map<String, dynamic>;
-      return http.Response(
+    KlienDio.instance.httpClientAdapter =
+        _AdapterPalsu((options, body) async {
+      requestPath = options.uri.path;
+      expect(options.headers['Authorization'], 'Bearer token-tes');
+      expect(options.headers['Accept'], 'application/json');
+      requestBody = jsonDecode(body!) as Map<String, dynamic>;
+      return ResponseBody.fromString(
         jsonEncode({'benar': 1, 'total': 1, 'total_poin': 100}),
         200,
-        headers: {'content-type': 'application/json'},
+        headers: {
+          'content-type': ['application/json'],
+        },
       );
     });
-    final quiz = LayananQuiz(
-      api: KlienApi(client: client, tokenProvider: () => 'token-tes'),
-    );
+
+    addTearDown(() async {
+      KlienDio.instance.httpClientAdapter = adapterAsli;
+      await SesiPengguna.hapus();
+    });
+
+    final quiz = LayananQuiz();
     final soal = Soal.fromApiJson({
       'id_soal': 17,
       'pertanyaan': 'Pertanyaan?',

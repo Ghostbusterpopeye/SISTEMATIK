@@ -1,6 +1,7 @@
+import 'package:pretest_posttest_app/inti/konstanta/konfigurasi_api.dart';
 import 'package:pretest_posttest_app/inti/layanan/cache_lokal.dart';
 import 'package:pretest_posttest_app/inti/layanan/kesalahan_api.dart';
-import 'package:pretest_posttest_app/inti/layanan/klien_api.dart';
+import 'package:pretest_posttest_app/inti/layanan/klien_dio.dart';
 import 'package:pretest_posttest_app/fitur/leaderboard/models/model_leaderboard.dart';
 
 /// Hasil respons leaderboard dari API.
@@ -67,17 +68,18 @@ class LayananLeaderboard {
     required int offset,
     required String keyCache,
   }) async {
-    final basePath = idMateri == null
-        ? '/siswa/leaderboard'
-        : '/siswa/leaderboard?materi_id=$idMateri';
-    final path = '$basePath?tipe_leaderboard=$tipeLeaderboard'
-        '&limit=$_batasHalaman&offset=$offset';
-
     try {
-      final response = await KlienApi.get(path);
-      final data = KlienApi.bacaJson(response);
+      final data = await KlienDio.instance.getJson(
+        KonfigurasiApi.leaderboardSiswa,
+        queryParameters: {
+          if (idMateri != null) 'materi_id': idMateri,
+          'tipe_leaderboard': tipeLeaderboard,
+          'limit': _batasHalaman,
+          'offset': offset,
+        },
+      );
 
-      if (response.statusCode == 200 && data['data'] is List) {
+      if (data['data'] is List) {
         final listJson = data['data'] as List<dynamic>;
         final daftar = listJson
             .map((item) =>
@@ -99,14 +101,7 @@ class LayananLeaderboard {
         );
       }
 
-      // Status code tidak 200 — lanjut ke catch
-      throw KesalahanApi(
-        KlienApi.pesanKesalahan(
-          data,
-          bawaan: 'Gagal mengambil data leaderboard.',
-        ),
-        statusCode: response.statusCode,
-      );
+      throw const KesalahanApi('Gagal mengambil data leaderboard.');
     } catch (e) {
       // Offline atau API gagal — coba cache (hanya batch pertama).
       if (e is KesalahanApi && e.statusCode == 401) {

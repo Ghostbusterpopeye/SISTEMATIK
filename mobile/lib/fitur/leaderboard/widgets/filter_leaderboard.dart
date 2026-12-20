@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:pretest_posttest_app/fitur/materi/models/model_materi.dart';
-import 'package:pretest_posttest_app/inti/konstanta/warna_aplikasi.dart';
+import 'package:pretest_posttest_app/inti/tema/warna_aplikasi.dart';
 
 /// Toggle tab "Keseluruhan" / "Permateri".
 class ToggleModeLeaderboard extends StatelessWidget {

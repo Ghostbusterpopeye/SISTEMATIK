@@ -13,6 +13,7 @@ void main() {
         ),
       ),
     );
+    await tester.pumpAndSettle();
 
     // Verifikasi teks di header profil
     expect(find.text('Halo, Seto 👋'), findsOneWidget);

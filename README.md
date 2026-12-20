@@ -1,5 +1,10 @@
-# SISTEMATIK 
+# SISTEMATIK
 **Pengembangan Media Pembelajaran Digital Mata Pelajaran TIK Berbasis Website dan Mobile Application untuk Siswa SMKN 2 Jember**
+
+[![Laravel CI](https://github.com/Ghostbusterpopeye/SISTEMATIK/actions/workflows/laravel-ci.yml/badge.svg)](https://github.com/Ghostbusterpopeye/SISTEMATIK/actions/workflows/laravel-ci.yml)
+[![Flutter CI](https://github.com/Ghostbusterpopeye/SISTEMATIK/actions/workflows/flutter-ci.yml/badge.svg)](https://github.com/Ghostbusterpopeye/SISTEMATIK/actions/workflows/flutter-ci.yml)
+
+> **Catatan:** Repository ini merupakan pengembangan dan pemeliharaan lanjutan mandiri (*fork*) dari proyek tim **SISTEMATIK**.
 
 ---
 
@@ -10,11 +15,15 @@ dengan leaderboard, sertifikat, serta bank soal yang dikelola guru/superadmin.
 
 ## Struktur Repository
 
-```
-semester3testdatabase/
-├── laravel/    # Backend + aplikasi web (Laravel, PHP 8.3, MySQL, Blade + Tailwind)
-├── mobile/     # Aplikasi Flutter (UI Pre-Test/Post-Test, saat ini frontend-only)
-└── README.md   # Dokumen ini
+```text
+SISTEMATIK/
+├── .github/workflows/    # GitHub Actions CI (Laravel & Flutter)
+├── .husky/               # Git hooks (validasi commit-msg via Commitlint)
+├── laravel/              # Backend + aplikasi web (Laravel, PHP 8.3, MySQL, Blade + Tailwind)
+├── mobile/               # Aplikasi Flutter (UI Pre-Test/Post-Test, saat ini frontend-only)
+├── commitlint.config.js  # Konfigurasi standar Conventional Commits
+├── package.json          # Konfigurasi Commitizen, Commitlint, dan Husky
+└── README.md             # Dokumen ini
 ```
 
 | Folder | Teknologi | Peran |
@@ -38,7 +47,7 @@ semester3testdatabase/
 - **Leaderboard publik** (poin pretest/posttest per siswa, kelas, dan jurusan).
 - Sertifikat: guru menerbitkan, siswa mengunduh.
 - **REST API (Sanctum)** di `/api` untuk klien mobile: login, profil, materi, quiz, leaderboard, sertifikat, dan TTS.
-- Fitur TTS (text-to-speech) dengan cache audio.
+- Fitur TTS (text-to-speech) khusus soal dengan cache audio.
 
 ## Cara Menjalankan
 
@@ -64,12 +73,30 @@ flutter pub get
 flutter run                   # device/emulator
 ```
 
-## Pengujian
+## Pengujian & CI/CD
+
+Pengujian otomatis dijalankan melalui **GitHub Actions** pada setiap *push* dan *Pull Request* ke branch `main`. Untuk menjalankan secara lokal:
 
 ```bash
 cd laravel && php artisan test    # feature tests (auth, role, quiz, leaderboard, dll.)
 cd mobile   && flutter test       # widget/unit tests
 ```
+
+## Alur Kontribusi (Git Workflow)
+
+Repositori ini menggunakan **Conventional Commits** yang divalidasi secara otomatis oleh **Husky** dan **Commitlint**.
+
+1. Install dependensi *tooling* di root folder (cukup sekali):
+   ```bash
+   npm install
+   ```
+2. Buat branch baru sesuai format `<prefix>/<deskripsi-singkat>` (misal: `feature/user-login`, `fix/api-timeout`, `docs/update-readme`).
+3. Lakukan *commit* interaktif menggunakan **Commitizen**:
+   ```bash
+   git add .
+   npm run commit
+   ```
+   *(Format: `<type>(<scope>): <subject>`, maksimal 50 karakter untuk header).*
 
 ## Dokumen Lain
 

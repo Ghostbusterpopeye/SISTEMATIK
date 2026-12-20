@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:pretest_posttest_app/fitur/mesin_tes/services/api_quiz.dart';
 import 'package:pretest_posttest_app/fitur/mesin_tes/screens/tes_screen.dart';
-import 'package:pretest_posttest_app/inti/konstanta/warna_aplikasi.dart';
+import 'package:pretest_posttest_app/inti/tema/warna_aplikasi.dart';
 import 'package:pretest_posttest_app/inti/layanan/kesalahan_api.dart';
 
 /// Widget yang langsung mengambil quiz pertama yang tersedia untuk [idMateri]

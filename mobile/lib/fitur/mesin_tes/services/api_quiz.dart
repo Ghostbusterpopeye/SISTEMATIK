@@ -1,5 +1,7 @@
+import 'package:dio/dio.dart';
 import 'package:pretest_posttest_app/fitur/mesin_tes/models/soal.dart';
-import 'package:pretest_posttest_app/inti/layanan/klien_api.dart';
+import 'package:pretest_posttest_app/inti/konstanta/konfigurasi_api.dart';
+import 'package:pretest_posttest_app/inti/layanan/klien_dio.dart';
 
 class QuizRingkas {
   final int id;
@@ -95,16 +97,17 @@ class HasilQuiz {
 }
 
 class LayananQuiz {
-  LayananQuiz({KlienApi? api}) : _api = api ?? klienApi;
+  LayananQuiz({Dio? dio}) : _dio = dio ?? KlienDio.instance;
 
-  final KlienApi _api;
+  final Dio _dio;
 
   Future<List<QuizRingkas>> daftar(
     int idMateri, {
     required String tipeTest,
   }) async {
-    final response = await _api.getJson(
-      'siswa/materi/$idMateri/quiz?tipe_test=$tipeTest',
+    final response = await _dio.getJson(
+      KonfigurasiApi.quizMateriSiswa(idMateri),
+      queryParameters: {'tipe_test': tipeTest},
     );
     final data = response['data'];
     if (data is! List) {
@@ -117,7 +120,7 @@ class LayananQuiz {
   }
 
   Future<DetailQuiz> detail(int idQuiz) async {
-    final response = await _api.getJson('siswa/quiz/$idQuiz');
+    final response = await _dio.getJson(KonfigurasiApi.quizSiswa(idQuiz));
     final data = response['data'];
     if (data is! Map<String, dynamic>) {
       throw const FormatException('Detail quiz dari server tidak valid.');
@@ -137,8 +140,8 @@ class LayananQuiz {
       if (idSoal == null || pilihan == null) continue;
       jawabanApi['$idSoal'] = soal[index].kunciPilihan[pilihan];
     }
-    final response = await _api.postJson(
-      'siswa/quiz/$idQuiz',
+    final response = await _dio.postJson(
+      KonfigurasiApi.quizSiswa(idQuiz),
       {'jawaban': jawabanApi},
     );
     return HasilQuiz.fromJson(response);

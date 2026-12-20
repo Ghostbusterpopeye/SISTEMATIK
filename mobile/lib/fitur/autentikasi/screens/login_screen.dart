@@ -5,7 +5,7 @@ import 'package:pretest_posttest_app/fitur/autentikasi/widgets/header_autentikas
 import 'package:pretest_posttest_app/fitur/autentikasi/widgets/kolom_teks_autentikasi.dart';
 import 'package:pretest_posttest_app/fitur/autentikasi/widgets/logo_aplikasi_autentikasi.dart';
 import 'package:pretest_posttest_app/fitur/beranda/screens/beranda_screen.dart';
-import 'package:pretest_posttest_app/inti/konstanta/warna_aplikasi.dart';
+import 'package:pretest_posttest_app/inti/tema/warna_aplikasi.dart';
 import 'package:pretest_posttest_app/inti/layanan/kesalahan_api.dart';
 
 /// Halaman Login — entry point pertama setelah aplikasi terbuka.

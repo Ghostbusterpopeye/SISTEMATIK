@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:pretest_posttest_app/fitur/leaderboard/models/model_leaderboard.dart';
 import 'package:pretest_posttest_app/fitur/leaderboard/widgets/batang_podium.dart';
-import 'package:pretest_posttest_app/inti/konstanta/warna_aplikasi.dart';
+import 'package:pretest_posttest_app/inti/tema/warna_aplikasi.dart';
 
 /// Satu baris kartu siswa (peringkat 4–10, placeholder, atau kartu user
 /// yang di-pin di bagian bawah).

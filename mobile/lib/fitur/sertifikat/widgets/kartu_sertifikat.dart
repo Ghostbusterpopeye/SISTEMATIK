@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:pretest_posttest_app/fitur/sertifikat/models/item_sertifikat.dart';
-import 'package:pretest_posttest_app/inti/konstanta/warna_aplikasi.dart';
+import 'package:pretest_posttest_app/inti/tema/warna_aplikasi.dart';
 
 /// Kartu item dalam daftar sertifikat.
 class KartuSertifikat extends StatelessWidget {

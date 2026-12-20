@@ -1,6 +1,4 @@
-import 'package:flutter/foundation.dart';
-
-/// Konfigurasi alamat dasar API Laravel.
+/// Konfigurasi alamat dasar dan endpoint API Laravel.
 class KonfigurasiApi {
   KonfigurasiApi._();
 
@@ -25,6 +23,41 @@ class KonfigurasiApi {
         ? alamat.substring(0, alamat.length - 1)
         : alamat;
   }
+
+  // === Autentikasi ===
+  static const String loginSiswa = '/login/siswa';
+  static const String logoutSiswa = '/siswa/logout';
+
+  // === Profil ===
+  static const String profilSiswa = '/siswa/profil';
+  static const String fotoProfilSiswa = '/siswa/profil/foto';
+  static const String passwordProfilSiswa = '/siswa/profil/password';
+
+  // === Materi ===
+  static const String materiSiswa = '/siswa/materi';
+  static String materiSiswaById(int idMateri) => '/siswa/materi/$idMateri';
+  static String fileMateriSiswa(int idMateri) =>
+      '/siswa/materi/$idMateri/file';
+  static String selesaiMateriSiswa(int idMateri) =>
+      '/siswa/materi/$idMateri/selesai';
+
+  // === Quiz ===
+  static String quizMateriSiswa(int idMateri) =>
+      '/siswa/materi/$idMateri/quiz';
+  static String quizSiswa(int idQuiz) => '/siswa/quiz/$idQuiz';
+
+  // === Leaderboard ===
+  static const String leaderboardSiswa = '/siswa/leaderboard';
+
+  // === Sertifikat ===
+  static const String sertifikatSiswa = '/siswa/sertifikat';
+  static String sertifikatSiswaById(int idSertifikat) =>
+      '/siswa/sertifikat/$idSertifikat';
+  static String unduhSertifikatSiswa(int idSertifikat) =>
+      '/siswa/sertifikat/$idSertifikat/download';
+
+  // === Text-to-Speech ===
+  static const String tts = '/siswa/tts';
 
   /// Menormalkan URL foto profil agar selalu dapat diakses dari platform
   /// yang aktif (menyematkan host produksi jika URL berbentuk path relatif,
