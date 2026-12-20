@@ -33,7 +33,7 @@ class SuperadminController extends Controller
             });
         }
 
-        // Dashboard menampilkan 5 data; menu guru memakai paginator 10 per halaman.
+        // Dashboard menampilkan data; menu guru memakai paginator 10 per halaman.
         if ($menu === 'guru') {
             $gurus = $guruQuery->paginate(10, ['*'], 'guru_page');
         } else {
