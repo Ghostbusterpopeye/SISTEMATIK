@@ -42,12 +42,16 @@ Route::get('/leaderboard', [LeaderboardController::class, 'index'])->name('leade
 
 // ─── Autentikasi Guru & Superadmin ───────────────────────────────────────────
 Route::get('/login/guru', [GuruLoginController::class, 'create'])->name('guru.login');
-Route::post('/login/guru', [GuruLoginController::class, 'store'])->name('guru.login.attempt');
+Route::post('/login/guru', [GuruLoginController::class, 'store'])
+    ->middleware('throttle:5,1')
+    ->name('guru.login.attempt');
 Route::post('/logout/guru', [GuruLoginController::class, 'destroy'])->name('guru.logout');
 
 // ─── Autentikasi Siswa ────────────────────────────────────────────────────────
 Route::get('/login/siswa', [SiswaLoginController::class, 'create'])->name('siswa.login');
-Route::post('/login/siswa', [SiswaLoginController::class, 'store'])->name('siswa.login.attempt');
+Route::post('/login/siswa', [SiswaLoginController::class, 'store'])
+    ->middleware('throttle:5,1')
+    ->name('siswa.login.attempt');
 Route::post('/logout/siswa', [SiswaLoginController::class, 'destroy'])->name('siswa.logout');
 
 // ─── Area Guru ────────────────────────────────────────────────────────────────

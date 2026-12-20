@@ -47,8 +47,6 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
   Timer? _timerRefresh;
   final ScrollController _scrollController = ScrollController();
 
-  static const int _batasHalaman = 10;
-
   int get _materiIdTerpilih => _daftarMateri.isEmpty
       ? 0
       : _daftarMateri[_indeksMateriTerpilih.clamp(0, _daftarMateri.length - 1)]
@@ -304,9 +302,9 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
         (jurusan == null || jurusan.isEmpty)) {
       return '';
     }
-    if (kelas == null || kelas.isEmpty) return 'Jurusan ${jurusan}';
-    if (jurusan == null || jurusan.isEmpty) return 'Kelas ${kelas}';
-    return 'Kelas ${kelas} | ${jurusan}';
+    if (kelas == null || kelas.isEmpty) return 'Jurusan $jurusan';
+    if (jurusan == null || jurusan.isEmpty) return 'Kelas $kelas';
+    return 'Kelas $kelas | $jurusan';
   }
 
   Widget _isiKonten() {
@@ -426,12 +424,12 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
 
   /// Podium kosong (placeholder) untuk Top 3.
   Widget _podiumKosong() {
-    return Center(
+    return const Center(
       child: SizedBox(
         height: 160,
         child: FittedBox(
           fit: BoxFit.scaleDown,
-          child: const Row(
+          child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [

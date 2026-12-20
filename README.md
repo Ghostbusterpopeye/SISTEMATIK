@@ -20,7 +20,7 @@ SISTEMATIK/
 ├── .github/workflows/    # GitHub Actions CI (Laravel & Flutter)
 ├── .husky/               # Git hooks (validasi commit-msg via Commitlint)
 ├── laravel/              # Backend + aplikasi web (Laravel, PHP 8.3, MySQL, Blade + Tailwind)
-├── mobile/               # Aplikasi Flutter (UI Pre-Test/Post-Test, saat ini frontend-only)
+├── mobile/               # Aplikasi Flutter (terintegrasi REST API via Dio)
 ├── commitlint.config.js  # Konfigurasi standar Conventional Commits
 ├── package.json          # Konfigurasi Commitizen, Commitlint, dan Husky
 └── README.md             # Dokumen ini
@@ -29,7 +29,8 @@ SISTEMATIK/
 | Folder | Teknologi | Peran |
 |--------|-----------|-------|
 | [`laravel/`](./laravel/README.md) | Laravel 13, Sanctum, MySQL, Blade, Tailwind 4 | REST API + web (guru, siswa, superadmin) |
-| [`mobile/`](./mobile/README.md) | Flutter / Dart | Klien UI Pre-Test & Post-Test |
+| [`mobile/`](./mobile/README.md) | Flutter / Dart, Dio | Aplikasi mobile siswa (Pre-Test, Post-Test, materi, sertifikat, TTS) |
+
 
 ## Peran Pengguna
 
@@ -70,7 +71,11 @@ Atau satu perintah: `composer setup` (sudah mencakup install, env, migrate, buil
 ```bash
 cd mobile
 flutter pub get
-flutter run                   # device/emulator
+# Default ke server produksi
+flutter run
+
+# Override ke server lokal (emulator Android)
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api
 ```
 
 ## Pengujian & CI/CD

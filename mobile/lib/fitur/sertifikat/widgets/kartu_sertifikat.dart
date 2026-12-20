@@ -109,23 +109,23 @@ class KartuSertifikat extends StatelessWidget {
                           : WarnaAplikasi.utama,
                     ),
                     itemBuilder: (context) => [
-                      PopupMenuItem(
+                      const PopupMenuItem(
                         value: 'unduh',
                         child: Row(
                           children: [
-                            const Icon(Icons.download_rounded, size: 18),
-                            const SizedBox(width: 8),
-                            const Text('Unduh'),
+                            Icon(Icons.download_rounded, size: 18),
+                            SizedBox(width: 8),
+                            Text('Unduh'),
                           ],
                         ),
                       ),
-                      PopupMenuItem(
+                      const PopupMenuItem(
                         value: 'hapus',
                         child: Row(
                           children: [
-                            const Icon(Icons.delete_outline_rounded, size: 18),
-                            const SizedBox(width: 8),
-                            const Text(
+                            Icon(Icons.delete_outline_rounded, size: 18),
+                            SizedBox(width: 8),
+                            Text(
                               'Hapus',
                               style: TextStyle(color: Colors.redAccent),
                             ),

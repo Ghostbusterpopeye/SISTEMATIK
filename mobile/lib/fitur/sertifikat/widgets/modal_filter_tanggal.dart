@@ -197,8 +197,9 @@ class _ModalFilterTanggalState extends State<ModalFilterTanggal> {
                         builder: _temaPemilihTanggal,
                       );
                       if (picked != null) {
-                        if (tempMulai != null && picked.isBefore(tempMulai!))
+                        if (tempMulai != null && picked.isBefore(tempMulai!)) {
                           return;
+                        }
                         setState(() {
                           tempAkhir = picked;
                         });
