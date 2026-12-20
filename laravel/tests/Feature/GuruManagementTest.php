@@ -248,7 +248,7 @@ class GuruManagementTest extends TestCase
         $response->assertRedirect(route('guru.quiz.index'));
         $freshQuiz = $quiz->fresh();
         $this->assertEquals($newDate, $freshQuiz->tanggal->format('Y-m-d'));
-        $this->assertEquals('09:30', $freshQuiz->jam_mulai);
+        $this->assertEquals('09:30:00', $freshQuiz->jam_mulai);
         $this->assertEquals(40, $freshQuiz->timer);
     }
 

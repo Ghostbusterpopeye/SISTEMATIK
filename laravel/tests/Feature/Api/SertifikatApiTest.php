@@ -39,6 +39,7 @@ class SertifikatApiTest extends TestCase
         ]);
         $materi = Materi::create([
             'nip' => $guru->nip,
+            'guru_id' => $guru->id,
             'id_kelas' => $kelas->id_kelas,
             'judul_materi' => 'Dasar Jaringan',
             'isi_materi' => 'Isi materi.',
@@ -218,8 +219,10 @@ class SertifikatApiTest extends TestCase
 
         $response = $this->withToken($this->tokenSiswa($siswa))
             ->postJson('/api/siswa/sertifikat', [
-                'judul_sertifikat' => 'Sertifikat Gambar',
-                'file_sertifikat' => UploadedFile::fake()->image('sertifikat.png'),
+              'judul_sertifikat' => 'Sertifikat Gambar',
+              'penerbit' => 'SMKN 2 Jember',
+              'tanggal_terbit' => '2026-07-01',
+              'file_sertifikat' => UploadedFile::fake()->image('sertifikat.png'),
             ]);
 
         $response->assertCreated();
@@ -246,6 +249,8 @@ class SertifikatApiTest extends TestCase
         $response = $this->withToken($this->tokenSiswa($siswa))
             ->postJson('/api/siswa/sertifikat', [
                 'judul_sertifikat' => 'Sertifikat PDF',
+                'penerbit' => 'SMKN 2 Jember',
+                'tanggal_terbit' => '2026-07-01',
                 'file_sertifikat' => UploadedFile::fake()
                     ->create('sertifikat.pdf', 'application/pdf'),
             ]);

@@ -56,6 +56,7 @@ class SuperadminManagementTest extends TestCase
             'password' => bcrypt('password123'),
             'dibuat_oleh' => $this->superadmin->nip,
         ]);
+        $this->guru->refresh();
     }
 
     public function test_superadmin_dashboard_can_be_rendered(): void
@@ -227,6 +228,7 @@ class SuperadminManagementTest extends TestCase
             ->post(route('superadmin.materi.store'), [
                 'judul_materi' => 'Dasar Jaringan Komputer',
                 'nip' => $this->guru->nip,
+                'guru_id' => $this->guru->id,
                 'kelas' => '10 1',
                 'tahun' => '2026',
                 'jurusan' => 'Teknik Komputer & Jaringan',
@@ -238,6 +240,7 @@ class SuperadminManagementTest extends TestCase
         $this->assertDatabaseHas('materi', [
             'judul_materi' => 'Dasar Jaringan Komputer',
             'nip' => $this->guru->nip,
+            'guru_id' => $this->guru->id,
             'nip_superadmin' => $this->superadmin->nip,
             'id_kelas' => $this->kelas->id_kelas,
         ]);
@@ -248,6 +251,7 @@ class SuperadminManagementTest extends TestCase
         $materi = Materi::create([
             'judul_materi' => 'Dasar Jaringan Komputer',
             'nip' => $this->guru->nip,
+            'guru_id' => $this->guru->id,
             'nip_superadmin' => $this->superadmin->nip,
             'id_kelas' => $this->kelas->id_kelas,
             'isi_materi' => 'Deskripsi lama',
@@ -257,6 +261,7 @@ class SuperadminManagementTest extends TestCase
             ->put(route('superadmin.materi.update', $materi), [
                 'judul_materi' => 'Dasar Jaringan Komputer Lanjutan',
                 'nip' => $this->guru->nip,
+                'guru_id' => $this->guru->id,
                 'kelas' => '10 1',
                 'tahun' => '2026',
                 'jurusan' => 'Teknik Komputer & Jaringan',
@@ -268,6 +273,7 @@ class SuperadminManagementTest extends TestCase
             'id_materi' => $materi->id_materi,
             'judul_materi' => 'Dasar Jaringan Komputer Lanjutan',
             'isi_materi' => 'Deskripsi baru',
+            'guru_id' => $this->guru->id,
         ]);
     }
 
@@ -276,6 +282,7 @@ class SuperadminManagementTest extends TestCase
         $materi = Materi::create([
             'judul_materi' => 'Dasar Jaringan Komputer',
             'nip' => $this->guru->nip,
+            'guru_id' => $this->guru->id,
             'nip_superadmin' => $this->superadmin->nip,
             'id_kelas' => $this->kelas->id_kelas,
             'isi_materi' => 'Deskripsi materi',
@@ -287,6 +294,7 @@ class SuperadminManagementTest extends TestCase
         $response->assertRedirect(route('superadmin.materi.index'));
         $this->assertDatabaseMissing('materi', [
             'id_materi' => $materi->id_materi,
+            'guru_id' => $this->guru->id,
         ]);
     }
 

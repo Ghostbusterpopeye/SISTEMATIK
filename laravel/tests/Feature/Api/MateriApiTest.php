@@ -362,9 +362,11 @@ class MateriApiTest extends TestCase
     {
         return Materi::create(array_merge([
             'nip' => $guru->nip,
+            'guru_id' => $guru->id,
             'id_kelas' => $kelas->id_kelas,
             'judul_materi' => $judul,
             'isi_materi' => 'Isi materi '.$judul,
         ], $atribut));
     }
+
 }
